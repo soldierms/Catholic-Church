@@ -533,6 +533,11 @@ document.addEventListener("DOMContentLoaded", function () {
       else if (type === "image") original = el.getAttribute("src") || "";
       else if (type === "lines") {
         original = Array.prototype.map.call(el.children, function (c) { return textOf(c); }).filter(Boolean).join("\n");
+      } else if (type === "milestones") {
+        original = JSON.stringify(Array.prototype.map.call(el.querySelectorAll(".timeline-item"), function (item) {
+          var part = function (sel) { var n = item.querySelector(sel); return n ? textOf(n) : ""; };
+          return { when: part(".yr"), title: part("h4"), text: part("p") };
+        }));
       } else original = textOf(el, type === "long");
       var label = el.getAttribute("data-label") || "";
       var cut = label.indexOf(": ");
@@ -547,6 +552,83 @@ document.addEventListener("DOMContentLoaded", function () {
     });
     return fields;
   }
+  // ---- Milestones list editor ----
+  function normalizeMilestones(value, fallback) {
+    var list;
+    try { list = JSON.parse(value); } catch (e) { list = null; }
+    if (!Array.isArray(list)) list = JSON.parse(fallback);
+    return JSON.stringify(list.map(function (m) {
+      return { when: m.when || "", title: m.title || "", text: m.text || "" };
+    }));
+  }
+  function milestoneEditor(list, store) {
+    var box = document.createElement("div");
+    box.className = "ms-editor";
+    function sync() {
+      store.value = JSON.stringify(list.map(function (m) {
+        return { when: m.when.trim(), title: m.title.trim(), text: m.text.trim() };
+      }).filter(function (m) { return m.when || m.title || m.text; }));
+    }
+    function render() {
+      box.innerHTML = "";
+      list.forEach(function (m, i) {
+        var card = document.createElement("div");
+        card.className = "ms-item";
+        var top = document.createElement("div");
+        top.className = "ms-item-head";
+        var num = document.createElement("strong");
+        num.textContent = "Milestone " + (i + 1);
+        top.appendChild(num);
+        [["↑", "Move up", i > 0, function () { list.splice(i - 1, 0, list.splice(i, 1)[0]); }],
+         ["↓", "Move down", i < list.length - 1, function () { list.splice(i + 1, 0, list.splice(i, 1)[0]); }],
+         ["Remove", "Remove this milestone", true, function () {
+           if (!window.confirm('Remove "' + (m.title || "this milestone") + '"? (Nothing changes on the site until you press Save changes.)')) return false;
+           list.splice(i, 1);
+         }]].forEach(function (b) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ms-btn";
+          btn.textContent = b[0];
+          btn.setAttribute("aria-label", b[1] + " (milestone " + (i + 1) + ")");
+          btn.disabled = !b[2];
+          btn.addEventListener("click", function () {
+            if (b[3]() === false) return;
+            sync();
+            render();
+          });
+          top.appendChild(btn);
+        });
+        card.appendChild(top);
+        [["when", "When (e.g. March 2006)", "input"], ["title", "Title", "input"], ["text", "Description", "textarea"]].forEach(function (f) {
+          var lab = document.createElement("label");
+          lab.textContent = f[1];
+          var el = document.createElement(f[2]);
+          if (f[2] === "textarea") el.rows = 3;
+          else el.type = "text";
+          el.value = m[f[0]];
+          el.addEventListener("input", function () { m[f[0]] = el.value; sync(); });
+          lab.appendChild(el);
+          card.appendChild(lab);
+        });
+        box.appendChild(card);
+      });
+      var add = document.createElement("button");
+      add.type = "button";
+      add.className = "btn btn-outline-dark ms-add";
+      add.textContent = "+ Add a milestone";
+      add.addEventListener("click", function () {
+        list.push({ when: "", title: "", text: "" });
+        sync();
+        render();
+        var inputs = box.querySelectorAll(".ms-item:last-of-type input");
+        if (inputs[0]) inputs[0].focus();
+      });
+      box.appendChild(add);
+    }
+    render();
+    return box;
+  }
+
   function imgSrc(value) {
     return /^(https?:|images\/|\/)/.test(value) ? value : window.SUPABASE_URL + "/storage/v1/object/public/gallery/" + value;
   }
@@ -587,6 +669,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         var hasSaved = Object.prototype.hasOwnProperty.call(saved, f.key);
         var current = hasSaved ? saved[f.key] : f.original;
+        if (f.type === "milestones") current = normalizeMilestones(current, f.original);
 
         var wrap = document.createElement("div");
         wrap.className = "page-field";
@@ -628,6 +711,13 @@ document.addEventListener("DOMContentLoaded", function () {
           input = document.createElement("input");
           input.type = "file";
           input.accept = "image/*";
+        } else if (f.type === "milestones") {
+          // The list editor keeps this hidden box filled with the list as
+          // JSON; saving compares and stores it like any other text.
+          input = document.createElement("textarea");
+          input.hidden = true;
+          input.value = current;
+          wrap.appendChild(milestoneEditor(JSON.parse(current), input));
         } else if (f.type === "long" || f.type === "lines") {
           input = document.createElement("textarea");
           input.rows = Math.min(8, Math.max(3, current.split("\n").length + 1));

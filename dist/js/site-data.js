@@ -71,6 +71,25 @@ if (chipClass) chip.className = chipClass;
 chip.textContent = line;
 el.appendChild(chip);
 });
+} else if (type === "milestones") {
+var items;
+try { items = JSON.parse(value); } catch (e) { return; }
+if (!Array.isArray(items)) return;
+el.innerHTML = "";
+items.forEach(function (m) {
+var item = document.createElement("div");
+item.className = "timeline-item";
+var inner = document.createElement("div");
+[["span", "yr", m.when], ["h4", "", m.title], ["p", "content-long", m.text]].forEach(function (part) {
+if (!part[2]) return;
+var node = document.createElement(part[0]);
+if (part[1]) node.className = part[1];
+node.textContent = part[2];
+inner.appendChild(node);
+});
+item.appendChild(inner);
+el.appendChild(item);
+});
 } else {
 el.textContent = value;
 if (type === "long") el.classList.add("content-long");

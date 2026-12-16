@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css" />
+<script>document.documentElement.classList.add("content-pending");setTimeout(function(){document.documentElement.classList.remove("content-pending")},2500);</script>
 </head>
 <body>
 <header class="site-header">
@@ -61,8 +62,8 @@
 <section class="page-hero">
 <div class="container">
 <div class="breadcrumb"><a href="index.html">Home</a> / Our Story</div>
-<h1>Our Story</h1>
-<p>From a handful of families praying together after Mass in 2005, to a community formally inaugurated by the Archdiocese of Chicago in 2017.</p>
+<h1 data-content="about.hero.title" data-label="Top banner: Heading">Our Story</h1>
+<p data-content="about.hero.intro" data-label="Top banner: Introduction" data-type="long">From a handful of families praying together after Mass in 2005, to a community formally inaugurated by the Archdiocese of Chicago in 2017.</p>
 </div>
 </section>
 <section class="section-light">
@@ -70,12 +71,12 @@
 <div class="split">
 <div>
 <span class="eyebrow" style="justify-content:center;display:flex;">Our Beginning</span>
-<h2 style="text-align:center;">Founded on a shared spiritual desire</h2>
-<p>In November 2005, Ghanaian Catholics in Chicago began worshipping together, warmly welcomed by Rev. Fr. Rick Andrus and the parishioners of St. Elizabeth. Meetings continued after every Mass, and on the first Sunday of December that year the community celebrated its first liturgy, at 1:00 PM.</p>
-<p>Those gatherings carried on under the chairmanship of Fr. Prempeh, with Francis Sarfo serving as ad hoc secretary, until March 2006, when a five-member Interim Executive Committee was appointed to draft by-laws and set a strategic direction for the young community: Mr. Anthony T. Osei (President), Nana Owusu-Ansah (Vice-President), Mr. Francis Sarfo Kantanka (Secretary), Mrs. Comfort Afriyie (Treasurer) and Mr. Andrew Agyapong (Public Relations Officer). Mr. Kantanka continues to serve the community today as President of the Executive Council.</p>
+<h2 style="text-align:center;" data-content="about.beginning.title" data-label="Our Beginning: Heading">Founded on a shared spiritual desire</h2>
+<p data-content="about.beginning.p1" data-label="Our Beginning: 1st paragraph" data-type="long">In November 2005, Ghanaian Catholics in Chicago began worshipping together, warmly welcomed by Rev. Fr. Rick Andrus and the parishioners of St. Elizabeth. Meetings continued after every Mass, and on the first Sunday of December that year the community celebrated its first liturgy, at 1:00 PM.</p>
+<p data-content="about.beginning.p2" data-label="Our Beginning: 2nd paragraph" data-type="long">Those gatherings carried on under the chairmanship of Fr. Prempeh, with Francis Sarfo serving as ad hoc secretary, until March 2006, when a five-member Interim Executive Committee was appointed to draft by-laws and set a strategic direction for the young community: Mr. Anthony T. Osei (President), Nana Owusu-Ansah (Vice-President), Mr. Francis Sarfo Kantanka (Secretary), Mrs. Comfort Afriyie (Treasurer) and Mr. Andrew Agyapong (Public Relations Officer). Mr. Kantanka continues to serve the community today as President of the Executive Council.</p>
 </div>
 <div class="split-visual story-photo">
-<img class="photo-slot" src="images/our-story.webp" alt="Members of the Ghanaian Catholic Community of Chicago with altar servers on the church steps after Mass">
+<img class="photo-slot" data-content="about.beginning.image" data-label="Our Beginning: Photo" data-type="image" src="images/our-story.webp" alt="Members of the Ghanaian Catholic Community of Chicago with altar servers on the church steps after Mass">
 <div class="glyph">
 <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
 <circle cx="50" cy="50" r="44" stroke="#F2C94C" stroke-width="2" opacity="0.55"/>
@@ -91,9 +92,9 @@
 <div class="container">
 <div class="section-head center">
 <span class="eyebrow" style="justify-content:center;display:flex;">Milestones</span>
-<h2>Our journey so far</h2>
+<h2 data-content="about.milestones.title" data-label="Milestones: Heading">Our journey so far</h2>
 </div>
-<div class="timeline">
+<div class="timeline" data-content="about.milestones" data-label="Milestones: Timeline" data-type="milestones">
 <div class="timeline-item">
 <div>
 <span class="yr">November 2005</span>
@@ -136,9 +137,9 @@
 <div class="container">
 <div class="patron">
 <div>
-<h3 style="margin-bottom:8px;">Our Mission</h3>
-<p>To unite Catholics of Ghanaian descent in the Chicago area in the worship of God, nurturing our faith through the richness of our native languages, music and traditions, while living out the Gospel in service to one another, to Blessed Maria Gabriella Parish, and to the wider Archdiocese of Chicago.</p>
-<p class="accent-text" style="margin-bottom:0;">"We thank the Almighty God for our journey thus far." — <em style="font-style:italic;">Nyame Ayɛ Awie</em> <span style="opacity:0.7;">(God has already done it)</span></p>
+<h3 style="margin-bottom:8px;" data-content="about.mission.title" data-label="Our Mission: Heading">Our Mission</h3>
+<p data-content="about.mission.text" data-label="Our Mission: Mission statement" data-type="long">To unite Catholics of Ghanaian descent in the Chicago area in the worship of God, nurturing our faith through the richness of our native languages, music and traditions, while living out the Gospel in service to one another, to Blessed Maria Gabriella Parish, and to the wider Archdiocese of Chicago.</p>
+<p class="accent-text" style="margin-bottom:0;"><span data-content="about.mission.quote" data-label="Our Mission: Quote">"We thank the Almighty God for our journey thus far."</span> — <em style="font-style:italic;" data-content="about.mission.saying" data-label="Our Mission: Twi saying">Nyame Ayɛ Awie</em> <span style="opacity:0.7;" data-content="about.mission.meaning" data-label="Our Mission: Meaning of the saying">(God has already done it)</span></p>
 </div>
 </div>
 </div>
@@ -147,8 +148,8 @@
 <div class="container">
 <div class="cta-band">
 <div>
-<h3>Be part of our story</h3>
-<p>Every family who joins us adds a new chapter. Come worship with us this Sunday.</p>
+<h3 data-content="about.cta.title" data-label="Closing banner: Heading">Be part of our story</h3>
+<p data-content="about.cta.text" data-label="Closing banner: Text" data-type="long">Every family who joins us adds a new chapter. Come worship with us this Sunday.</p>
 </div>
 <div class="hero-actions">
 <a href="worship.html" class="btn btn-gold">See Mass Times</a>
@@ -216,6 +217,9 @@
 </div>
 </div>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/site-data.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

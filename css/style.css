@@ -2226,3 +2226,31 @@ section { position: relative; }
 @media (max-width: 980px) {
   .split-visual.story-photo { max-width: 640px; }
 }
+
+/* Admin: milestones list editor */
+.ms-editor { display: grid; gap: 14px; }
+.ms-item {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+}
+.ms-item label { display: grid; gap: 4px; font-weight: 600; font-size: 0.85rem; color: var(--slate); }
+.ms-item-head { display: flex; align-items: center; gap: 8px; }
+.ms-item-head strong { flex: 1; font-size: 0.9rem; color: var(--blue); }
+.ms-btn {
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--slate);
+  cursor: pointer;
+}
+.ms-btn:hover:not(:disabled) { border-color: var(--gold); }
+.ms-btn:disabled { opacity: 0.35; cursor: default; }
+.ms-add { justify-self: start; padding: 9px 18px; font-size: 0.88rem; }
