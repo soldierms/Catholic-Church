@@ -879,13 +879,54 @@ document.addEventListener("DOMContentLoaded", function () {
         var actions = document.createElement("div");
         actions.className = "message-actions-row";
         if (row.email) {
+          var subject = "Re: " + (row.topic || "Your message to the Ghanaian Catholic Community");
+          var replyBody = "Dear " + row.name.split(" ")[0] + ",\n\n\n\n---\nYou wrote:\n" + row.message;
+
+          // Main Reply: opens a Gmail reply in a new tab (the church mailbox
+          // is Gmail). A mailto: link does nothing on a computer without an
+          // email app set up, which is the usual case for web-mail users.
           var reply = document.createElement("a");
           reply.className = "btn btn-primary admin-delete";
-          reply.href = "mailto:" + row.email +
-            "?subject=" + encodeURIComponent("Re: " + (row.topic || "Your message to the Ghanaian Catholic Community")) +
-            "&body=" + encodeURIComponent("Dear " + row.name.split(" ")[0] + ",\n\n\n\n---\nYou wrote:\n" + row.message);
-          reply.textContent = "Reply";
+          // authuser picks the Google account to send from: the one signed
+          // in to this admin page, if it is a Gmail address, so a reply
+          // doesn't go out from someone's personal Gmail by accident.
+          var adminEmail = (userEmailEl.textContent || "").trim();
+          var asAccount = /@(gmail|googlemail)\.com$/i.test(adminEmail) ? "&authuser=" + encodeURIComponent(adminEmail) : "";
+          reply.href = "https://mail.google.com/mail/?view=cm&fs=1" + asAccount +
+            "&to=" + encodeURIComponent(row.email) +
+            "&su=" + encodeURIComponent(subject) +
+            "&body=" + encodeURIComponent(replyBody);
+          reply.target = "_blank";
+          reply.rel = "noopener";
+          reply.textContent = "Reply in Gmail";
           actions.appendChild(reply);
+
+          // Backup for computers that do have an email app.
+          var replyApp = document.createElement("a");
+          replyApp.className = "btn btn-outline-dark admin-delete";
+          replyApp.href = "mailto:" + row.email +
+            "?subject=" + encodeURIComponent(subject) +
+            "&body=" + encodeURIComponent(replyBody);
+          replyApp.textContent = "Email app";
+          actions.appendChild(replyApp);
+
+          // Last resort: copy the address to paste anywhere.
+          var copy = document.createElement("button");
+          copy.type = "button";
+          copy.className = "btn btn-outline-dark admin-delete";
+          copy.textContent = "Copy address";
+          copy.addEventListener("click", function () {
+            var done = function () {
+              copy.textContent = "Copied ✓";
+              setTimeout(function () { copy.textContent = "Copy address"; }, 2000);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(row.email).then(done, function () { window.prompt("Copy this address:", row.email); });
+            } else {
+              window.prompt("Copy this address:", row.email);
+            }
+          });
+          actions.appendChild(copy);
         }
         var toggle = document.createElement("button");
         toggle.type = "button";
