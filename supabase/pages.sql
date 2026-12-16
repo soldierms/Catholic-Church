@@ -1,16 +1,17 @@
--- Run once in Supabase: Dashboard > SQL Editor > New query > paste ALL of
--- this > Run. Safe to run again. Powers the admin's Home, Ministries and
--- Contact tabs.
+-- Run once in Supabase: SQL Editor > New query > paste ALL of this > Run.
+-- Safe to run again. Powers the admin's Home, Ministries and Contact tabs.
+-- Nothing here deletes anything, and Row Level Security is switched on for
+-- each table right after it is created.
 
--- 1. Page text and photos. One row per edited item; an item with no row
---    shows the text the page was built with.
+-- Page text and photos edited in the admin (one row per edited item)
 create table if not exists public.site_content (
-  key         text primary key,            -- e.g. 'home.hero.title'
+  key         text primary key,
   value       text not null,
   updated_at  timestamptz not null default now()
 );
+alter table public.site_content enable row level security;
 
--- 2. Ministries & groups (Ministries page list).
+-- Ministries list
 create table if not exists public.ministries (
   id          uuid primary key default gen_random_uuid(),
   name        text not null,
@@ -18,31 +19,49 @@ create table if not exists public.ministries (
   sort_order  integer not null default 0,
   created_at  timestamptz not null default now()
 );
+alter table public.ministries enable row level security;
 
--- 3. Parish staff (Contact page list).
+-- Parish staff list (contact = an email address or a phone number)
 create table if not exists public.parish_staff (
   id          uuid primary key default gen_random_uuid(),
   name        text not null,
   role        text not null,
-  contact     text,                         -- an email address or a phone number
+  contact     text,
   sort_order  integer not null default 0,
   created_at  timestamptz not null default now()
 );
+alter table public.parish_staff enable row level security;
 
--- Everyone can read; only signed-in staff can change anything.
+-- Access rules: anyone may read; only signed-in staff may change.
+-- Each rule is only added if it is not there already.
 do $$
-declare t text;
 begin
-  foreach t in array array['site_content', 'ministries', 'parish_staff'] loop
-    execute format('alter table public.%I enable row level security', t);
-    execute format('drop policy if exists "%s public read" on public.%I', t, t);
-    execute format('create policy "%s public read" on public.%I for select using (true)', t, t);
-    execute format('drop policy if exists "%s staff write" on public.%I', t, t);
-    execute format('create policy "%s staff write" on public.%I for all using (auth.role() = ''authenticated'') with check (auth.role() = ''authenticated'')', t, t);
-  end loop;
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'site_content' and policyname = 'site_content public read') then
+    create policy "site_content public read" on public.site_content for select using (true);
+  end if;
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'site_content' and policyname = 'site_content staff write') then
+    create policy "site_content staff write" on public.site_content for all
+      using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
+  end if;
+
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'ministries' and policyname = 'ministries public read') then
+    create policy "ministries public read" on public.ministries for select using (true);
+  end if;
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'ministries' and policyname = 'ministries staff write') then
+    create policy "ministries staff write" on public.ministries for all
+      using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
+  end if;
+
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'parish_staff' and policyname = 'parish_staff public read') then
+    create policy "parish_staff public read" on public.parish_staff for select using (true);
+  end if;
+  if not exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'parish_staff' and policyname = 'parish_staff staff write') then
+    create policy "parish_staff staff write" on public.parish_staff for all
+      using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
+  end if;
 end $$;
 
--- Seed the lists with what the site shows today (only when empty).
+-- Starting lists: what the site shows today (only added when the list is empty)
 insert into public.ministries (name, description, sort_order)
 select * from (values
   ('Ghanaian Catholic Charismatic Renewal', 'A prayer group devoted to praise, worship and the charismatic gifts of the Holy Spirit, meeting regularly at Blessed Maria Gabriella Parish. Part of the wider Ghanaian Catholic Charismatic Renewal — North America (GCCRNA) network of prayer groups across the continent.', 10),
