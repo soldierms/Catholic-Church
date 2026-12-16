@@ -160,8 +160,10 @@ document.addEventListener("DOMContentLoaded", function () {
   // Zoomable photos: gallery tiles and executive portraits. Each kind is its
   // own group, so previous/next stays within the gallery or within the
   // executives.
-  var ZOOMABLE = ".gallery-item.has-photo, .exec-portrait.has-img, .story-photo.has-photo";
-  if (document.querySelector(".gallery-grid, #clergy-list, #officers-list, .story-photo")) {
+  // Single photos in a frame (Our Story, Who We Are) opt in with .zoom-frame
+  // and name their own group with data-lightbox-group.
+  var ZOOMABLE = ".gallery-item.has-photo, .exec-portrait.has-img, .zoom-frame.has-photo";
+  if (document.querySelector(".gallery-grid, #clergy-list, #officers-list, .zoom-frame")) {
     var lightbox = document.createElement("div");
     lightbox.className = "lightbox";
     lightbox.setAttribute("role", "dialog");
@@ -417,12 +419,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     window.GCCWireGalleryTiles = function () {
       document
-        .querySelectorAll(".gallery-item.has-photo:not([data-lightbox-wired]), .exec-portrait.has-img:not([data-lightbox-wired]), .story-photo.has-photo:not([data-lightbox-wired])")
+        .querySelectorAll(".gallery-item.has-photo:not([data-lightbox-wired]), .exec-portrait.has-img:not([data-lightbox-wired]), .zoom-frame.has-photo:not([data-lightbox-wired])")
         .forEach(function (tile) {
           var isExec = tile.classList.contains("exec-portrait");
           var label = tile.getAttribute("data-caption");
           tile.setAttribute("data-lightbox-wired", "true");
-          var group = isExec ? "executives" : tile.classList.contains("story-photo") ? "story" : "gallery";
+          var group = tile.getAttribute("data-lightbox-group") || (isExec ? "executives" : "gallery");
           tile.setAttribute("data-lightbox-group", group);
           tile.setAttribute("tabindex", "0");
           tile.setAttribute("role", "button");

@@ -711,9 +711,10 @@ section { padding: 100px 0; }
    the people). */
 .split-visual.story-photo { aspect-ratio: 1216 / 514; align-self: center; }
 .split-visual.story-photo.has-photo { border-width: 2px; }
-.split-visual.story-photo.has-photo { cursor: zoom-in; transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease); }
-.split-visual.story-photo.has-photo:hover { transform: scale(1.015); box-shadow: var(--shadow-lg, var(--shadow-md)); }
-.split-visual.story-photo.has-photo:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+/* Framed single photos that open in the photo viewer once loaded. */
+.zoom-frame.has-photo { cursor: zoom-in; transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease); }
+.zoom-frame.has-photo:hover { transform: scale(1.015); box-shadow: var(--shadow-lg, var(--shadow-md)); }
+.zoom-frame.has-photo:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 
 .timeline { margin-top: 10px; }
 .timeline-item {

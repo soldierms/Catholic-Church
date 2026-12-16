@@ -119,8 +119,8 @@ if (img.naturalWidth > 0) photoLoaded();
 else photoMissing();
 }
 });
-var ZOOMABLE = ".gallery-item.has-photo, .exec-portrait.has-img, .story-photo.has-photo";
-if (document.querySelector(".gallery-grid, #clergy-list, #officers-list, .story-photo")) {
+var ZOOMABLE = ".gallery-item.has-photo, .exec-portrait.has-img, .zoom-frame.has-photo";
+if (document.querySelector(".gallery-grid, #clergy-list, #officers-list, .zoom-frame")) {
 var lightbox = document.createElement("div");
 lightbox.className = "lightbox";
 lightbox.setAttribute("role", "dialog");
@@ -357,12 +357,12 @@ lightboxImg.classList.remove("panning");
 });
 window.GCCWireGalleryTiles = function () {
 document
-.querySelectorAll(".gallery-item.has-photo:not([data-lightbox-wired]), .exec-portrait.has-img:not([data-lightbox-wired]), .story-photo.has-photo:not([data-lightbox-wired])")
+.querySelectorAll(".gallery-item.has-photo:not([data-lightbox-wired]), .exec-portrait.has-img:not([data-lightbox-wired]), .zoom-frame.has-photo:not([data-lightbox-wired])")
 .forEach(function (tile) {
 var isExec = tile.classList.contains("exec-portrait");
 var label = tile.getAttribute("data-caption");
 tile.setAttribute("data-lightbox-wired", "true");
-var group = isExec ? "executives" : tile.classList.contains("story-photo") ? "story" : "gallery";
+var group = tile.getAttribute("data-lightbox-group") || (isExec ? "executives" : "gallery");
 tile.setAttribute("data-lightbox-group", group);
 tile.setAttribute("tabindex", "0");
 tile.setAttribute("role", "button");
