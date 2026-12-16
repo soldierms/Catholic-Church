@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css" />
+<!-- Editable text stays invisible for a moment while the latest version loads
+     from the admin (js/site-data.js); after 2.5s it shows regardless. -->
+<script>document.documentElement.classList.add("content-pending");setTimeout(function(){document.documentElement.classList.remove("content-pending")},2500);</script>
 </head>
 <body>
 
@@ -64,9 +67,9 @@
 <section class="page-hero">
   <div class="container">
     <div class="breadcrumb"><a href="index.html">Home</a> / Contact</div>
-    <span class="hero-badge">Get in Touch</span>
-    <h1>We'd love to hear from you</h1>
-    <p>Whether you're planning a visit, joining a ministry, or simply saying Akwaaba — reach out, and someone from our community will respond with a warm welcome.</p>
+    <span class="hero-badge" data-content="contact.hero.badge" data-label="Top banner: Small label">Get in Touch</span>
+    <h1 data-content="contact.hero.title" data-label="Top banner: Heading">We'd love to hear from you</h1>
+    <p data-content="contact.hero.intro" data-label="Top banner: Introduction" data-type="long">Whether you're planning a visit, joining a ministry, or simply saying Akwaaba — reach out, and someone from our community will respond with a warm welcome.</p>
   </div>
 </section>
 
@@ -74,10 +77,10 @@
   <div class="container">
     <div class="reason-intro">
       <span class="eyebrow" style="justify-content:center;display:flex;">Why Reach Out</span>
-      <h2>How can we help?</h2>
-      <p>Whether you're new to Chicago, returning to the faith, or simply seeking community, we're here to welcome you with open arms. People reach out to us for all kinds of reasons — here are a few of the most common.</p>
+      <h2 data-content="contact.help.title" data-label="How Can We Help: Heading">How can we help?</h2>
+      <p data-content="contact.help.intro" data-label="How Can We Help: Introduction" data-type="long">Whether you're new to Chicago, returning to the faith, or simply seeking community, we're here to welcome you with open arms. People reach out to us for all kinds of reasons — here are a few of the most common.</p>
     </div>
-    <div class="reason-row">
+    <div class="reason-row" data-content="contact.reasons" data-label="How Can We Help: Reasons people get in touch (one per line)" data-type="lines">
       <span class="reason-chip">
         Planning a visit
       </span>
@@ -102,34 +105,34 @@
     <div class="contact-grid">
       <div class="contact-card">
         <div>
-          <h4>Visit Us</h4>
-          <p>Blessed Maria Gabriella Parish<br/>2248 W Washington Blvd<br/>Chicago, IL 60612</p>
-          <div class="meta">Best time to visit: Sunday Mass at 2:00 PM</div>
+          <h4 data-content="contact.visit.title" data-label="Visit Us card: Title">Visit Us</h4>
+          <p data-content="contact.visit.text" data-label="Visit Us card: Address" data-type="long">Blessed Maria Gabriella Parish<br/>2248 W Washington Blvd<br/>Chicago, IL 60612</p>
+          <div class="meta" data-content="contact.visit.note" data-label="Visit Us card: Note">Best time to visit: Sunday Mass at 2:00 PM</div>
           <a class="btn-card" href="https://www.google.com/maps?q=2248+W+Washington+Blvd,+Chicago,+IL+60612" target="_blank" rel="noopener">Get Directions →</a>
         </div>
       </div>
       <div class="contact-card">
         <div>
-          <h4>Call the Parish Office</h4>
-          <p>Main office line for Mass times, sacraments &amp; general inquiries.</p>
-          <div class="meta">Best reached during regular parish office hours</div>
-          <a class="btn-card" href="tel:+13127331068">Call Now — 312-733-1068</a>
+          <h4 data-content="contact.call.title" data-label="Phone card: Title">Call the Parish Office</h4>
+          <p data-content="contact.call.text" data-label="Phone card: Text" data-type="long">Main office line for Mass times, sacraments &amp; general inquiries.</p>
+          <div class="meta" data-content="contact.call.note" data-label="Phone card: Note">Best reached during regular parish office hours</div>
+          <a class="btn-card" href="tel:+13127331068" data-content-href="contact.call.phone" data-label="Phone card: Phone number the button dials" data-href-type="phone"><span data-content="contact.call.button" data-label="Phone card: Button text">Call Now — 312-733-1068</span></a>
         </div>
       </div>
       <div class="contact-card">
         <div>
-          <h4>Email Us</h4>
-          <p>For RSVPs, event inquiries and general questions.</p>
-          <div class="meta">We aim to respond within a few days</div>
-          <a class="btn-card" href="mailto:smpbrsvp@gmail.com">Send an Email →</a>
+          <h4 data-content="contact.email.title" data-label="Email card: Title">Email Us</h4>
+          <p data-content="contact.email.text" data-label="Email card: Text" data-type="long">For RSVPs, event inquiries and general questions.</p>
+          <div class="meta" data-content="contact.email.note" data-label="Email card: Note">We aim to respond within a few days</div>
+          <a class="btn-card" href="mailto:smpbrsvp@gmail.com" data-content-href="contact.email.address" data-label="Email card: Email address the button writes to" data-href-type="email"><span data-content="contact.email.button" data-label="Email card: Button text">Send an Email →</span></a>
         </div>
       </div>
       <div class="contact-card">
         <div>
-          <h4>Charismatic Renewal Prayer Group</h4>
-          <p>For the Ghanaian Catholic Charismatic Renewal group meeting at the parish.</p>
-          <div class="meta">Contact: Dr. Gabriel Amoateng-Boahen</div>
-          <a class="btn-card" href="mailto:chicago@gccrna.org">Join the Prayer Group →</a>
+          <h4 data-content="contact.prayer.title" data-label="Prayer Group card: Title">Charismatic Renewal Prayer Group</h4>
+          <p data-content="contact.prayer.text" data-label="Prayer Group card: Text" data-type="long">For the Ghanaian Catholic Charismatic Renewal group meeting at the parish.</p>
+          <div class="meta" data-content="contact.prayer.note" data-label="Prayer Group card: Contact person">Contact: Dr. Gabriel Amoateng-Boahen</div>
+          <a class="btn-card" href="mailto:chicago@gccrna.org" data-content-href="contact.prayer.email" data-label="Prayer Group card: Email address the button writes to" data-href-type="email"><span data-content="contact.prayer.button" data-label="Prayer Group card: Button text">Join the Prayer Group →</span></a>
         </div>
       </div>
     </div>
@@ -200,40 +203,17 @@
   <div class="container">
     <div class="section-head center">
       <span class="eyebrow" style="justify-content:center;display:flex;">Parish Staff</span>
-      <h2>Who to reach out to</h2>
-      <p>The Ghanaian Catholic Community worships as part of Blessed Maria Gabriella Parish. Here is the parish leadership and staff.</p>
+      <h2 data-content="contact.staff.title" data-label="Parish Staff: Heading">Who to reach out to</h2>
+      <p data-content="contact.staff.intro" data-label="Parish Staff: Introduction" data-type="long">The Ghanaian Catholic Community worships as part of Blessed Maria Gabriella Parish. Here is the parish leadership and staff.</p>
     </div>
-    <div class="grid-3">
-      <div class="staff-card">
-        <div class="staff-avatar">ME</div>
-        <h4>Fr. Matthew Eyerman</h4>
-        <div class="role">Pastor</div>
-        <a class="mail" href="mailto:frmatteyerman@gmail.com">frmatteyerman@gmail.com</a>
-      </div>
-      <div class="staff-card">
-        <div class="staff-avatar">VJ</div>
-        <h4>Fr. Vinicio Jiménez</h4>
-        <div class="role">Associate Pastor</div>
-        <span class="mail">312-733-1068</span>
-      </div>
-      <div class="staff-card">
-        <div class="staff-avatar">CV</div>
-        <h4>Cuca Vidal</h4>
-        <div class="role">Business Manager</div>
-        <a class="mail" href="mailto:cvidal@archchicago.org">cvidal@archchicago.org</a>
-      </div>
-      <div class="staff-card">
-        <div class="staff-avatar">JM</div>
-        <h4>Johana Martinez</h4>
-        <div class="role">Administrative Assistant</div>
-        <span class="mail">312-733-1068</span>
-      </div>
-      <div class="staff-card">
-        <div class="staff-avatar">MS</div>
-        <h4>Michelle Saucedo</h4>
-        <div class="role">Secretary</div>
-        <a class="mail" href="mailto:misaucedo@archchicago.org">misaucedo@archchicago.org</a>
-      </div>
+    <!-- Filled from the database by js/site-data.js. Managed at /admin.html. -->
+    <div class="grid-3" id="staff-list" aria-busy="true">
+      <div class="skeleton skeleton-staff" aria-hidden="true"></div>
+      <div class="skeleton skeleton-staff" aria-hidden="true"></div>
+      <div class="skeleton skeleton-staff" aria-hidden="true"></div>
+    </div>
+    <div class="notice" id="staff-empty" hidden>
+      <p><strong>Staff details coming soon.</strong> Call the parish office at <a href="tel:+13127331068" style="color:var(--gold-dark);font-weight:600;">312-733-1068</a>.</p>
     </div>
   </div>
 </section>
@@ -314,6 +294,9 @@
   </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/site-data.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

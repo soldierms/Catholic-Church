@@ -46,15 +46,81 @@ document.addEventListener("DOMContentLoaded", function () {
   var gallery = section("gallery-dynamic", "gallery-empty");
   var clergy = section("clergy-list", "clergy-empty");
   var officers = section("officers-list", "officers-empty");
-  if (!sections.length) return;
+  var ministries = section("ministries-list", "ministries-empty");
+  var staff = section("staff-list", "staff-empty");
+
+  // Page text and photos marked data-content / data-content-href in the HTML
+  // can be changed in the admin. The HTML holds the original wording, which
+  // stays whenever the admin has not changed an item or the database can't
+  // be reached.
+  var contentEls = document.querySelectorAll("[data-content], [data-content-href]");
+  function contentDone() {
+    document.documentElement.classList.remove("content-pending");
+  }
+  if (!sections.length && !contentEls.length) return contentDone();
 
   // The Supabase library is loaded from a CDN; if it is blocked or offline,
   // say so instead of leaving skeletons spinning forever.
   if (typeof supabase === "undefined" || !window.SUPABASE_URL) {
     sections.forEach(function (s) { settle(s.list, s.empty, "error"); });
-    return;
+    return contentDone();
   }
   var client = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+
+  function imageUrl(value) {
+    // Uploaded through the admin -> a path inside the storage bucket;
+    // anything else (images/..., https://...) is used as written.
+    return /^(https?:|images\/|\/)/.test(value) ? value : STORAGE + value;
+  }
+  function hrefFor(kind, value) {
+    if (kind === "phone") return "tel:" + value.replace(/[^\d+]/g, "");
+    if (kind === "email") return "mailto:" + value.trim();
+    return value.trim();
+  }
+  function applyContent(map) {
+    document.querySelectorAll("[data-content]").forEach(function (el) {
+      var key = el.getAttribute("data-content");
+      if (!Object.prototype.hasOwnProperty.call(map, key)) return;
+      var value = map[key];
+      var type = el.getAttribute("data-type") || "text";
+      if (type === "image") {
+        if (value) el.src = imageUrl(value);
+      } else if (type === "lines") {
+        // One chip per line, styled like the chips the page shipped with.
+        var sample = el.firstElementChild;
+        var chipClass = sample ? sample.className : "";
+        el.innerHTML = "";
+        value.split("\n").map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (line) {
+          var chip = document.createElement("span");
+          if (chipClass) chip.className = chipClass;
+          chip.textContent = line;
+          el.appendChild(chip);
+        });
+      } else {
+        el.textContent = value;
+        if (type === "long") el.classList.add("content-long");
+      }
+    });
+    document.querySelectorAll("[data-content-href]").forEach(function (el) {
+      var key = el.getAttribute("data-content-href");
+      if (!Object.prototype.hasOwnProperty.call(map, key) || !map[key].trim()) return;
+      el.href = hrefFor(el.getAttribute("data-href-type"), map[key]);
+    });
+  }
+  if (contentEls.length) {
+    client
+      .from("site_content")
+      .select("key,value")
+      .then(
+        function (result) {
+          var map = {};
+          (result.data || []).forEach(function (row) { map[row.key] = row.value; });
+          applyContent(map);
+          contentDone();
+        },
+        contentDone
+      );
+  }
 
   // A table that has not been created yet reads as "nothing posted yet",
   // not as an outage.
@@ -192,6 +258,66 @@ document.addEventListener("DOMContentLoaded", function () {
       card.appendChild(bio);
     }
     return card;
+  }
+
+  // ---- Ministries ----
+  if (ministries) {
+    load("ministries", ["sort_order", "created_at"], function (rows) {
+      var n = 0;
+      fill(ministries, rows, function (row) {
+        n += 1;
+        var item = document.createElement("div");
+        item.className = "min-item";
+        var num = document.createElement("div");
+        num.className = "num";
+        num.textContent = (n < 10 ? "0" : "") + n;
+        var body = document.createElement("div");
+        var name = document.createElement("h3");
+        name.textContent = row.name;
+        body.appendChild(name);
+        if (row.description) {
+          var description = document.createElement("p");
+          description.textContent = row.description;
+          body.appendChild(description);
+        }
+        item.appendChild(num);
+        item.appendChild(body);
+        return item;
+      });
+    }, [ministries]);
+  }
+
+  // ---- Parish staff ----
+  if (staff) {
+    load("parish_staff", ["sort_order", "created_at"], function (rows) {
+      fill(staff, rows, function (row) {
+        var card = document.createElement("div");
+        card.className = "staff-card";
+        var avatar = document.createElement("div");
+        avatar.className = "staff-avatar";
+        avatar.textContent = initials(row.name);
+        var name = document.createElement("h4");
+        name.textContent = row.name;
+        var role = document.createElement("div");
+        role.className = "role";
+        role.textContent = row.role;
+        card.appendChild(avatar);
+        card.appendChild(name);
+        card.appendChild(role);
+        var contact = (row.contact || "").trim();
+        if (contact) {
+          var isEmail = contact.indexOf("@") > 0;
+          var isPhone = !isEmail && /^[\d\s()+.-]{7,}$/.test(contact);
+          var link = document.createElement(isEmail || isPhone ? "a" : "span");
+          link.className = "mail";
+          link.textContent = contact;
+          if (isEmail) link.href = "mailto:" + contact;
+          if (isPhone) link.href = "tel:" + contact.replace(/[^\d+]/g, "");
+          card.appendChild(link);
+        }
+        return card;
+      });
+    }, [staff]);
   }
 
   var execSections = [clergy, officers].filter(Boolean);

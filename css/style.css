@@ -2153,3 +2153,63 @@ section { position: relative; }
 @media (prefers-reduced-motion: reduce) {
   .skeleton::after { animation: none; }
 }
+
+/* Admin-editable page text: held invisible (space kept, so nothing jumps)
+   until site-data.js has applied the latest wording. A timer in each
+   page's <head> lifts this after 2.5s no matter what. */
+.content-pending [data-content],
+.content-pending [data-content-href] { visibility: hidden; }
+/* Longer text edited in the admin keeps the line breaks typed there. */
+.content-long { white-space: pre-line; }
+.skeleton-row { min-height: 96px; }
+
+/* ---------- Admin: page text editor ---------- */
+.admin-tabs { flex-wrap: wrap; }
+.admin-note { color: var(--slate-soft); font-size: 0.9rem; margin: 0 0 18px; }
+.page-form { max-width: 720px; gap: 22px; }
+.page-group {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px 18px;
+  margin: 0;
+  display: grid;
+  gap: 16px;
+}
+.page-group legend {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: var(--blue);
+  padding: 0 8px;
+}
+.page-field { display: grid; gap: 6px; }
+.page-field-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.page-field-head label { font-weight: 600; font-size: 0.9rem; color: var(--slate); }
+.page-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold-dark);
+  background: rgba(242, 201, 76, 0.18);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.page-reset {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--blue);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.page-image-preview {
+  max-width: 260px;
+  max-height: 170px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+}
+.page-form .admin-empty { margin: 0; }

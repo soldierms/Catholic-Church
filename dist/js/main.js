@@ -104,18 +104,19 @@ queued = false;
 document.querySelectorAll("img.photo-slot").forEach(function (img) {
 var frame = img.parentElement;
 function photoLoaded() {
+img.hidden = false;
 if (frame) frame.classList.add("has-photo");
 }
 function photoMissing() {
-img.remove();
-}
-if (img.complete) {
-if (img.naturalWidth > 0) photoLoaded();
-else photoMissing();
-return;
+img.hidden = true;
+if (frame) frame.classList.remove("has-photo");
 }
 img.addEventListener("load", photoLoaded);
 img.addEventListener("error", photoMissing);
+if (img.complete) {
+if (img.naturalWidth > 0) photoLoaded();
+else photoMissing();
+}
 });
 var ZOOMABLE = ".gallery-item.has-photo, .exec-portrait.has-img";
 if (document.querySelector(".gallery-grid, #clergy-list, #officers-list")) {

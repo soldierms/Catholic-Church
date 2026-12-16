@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css" />
+<script>document.documentElement.classList.add("content-pending");setTimeout(function(){document.documentElement.classList.remove("content-pending")},2500);</script>
 </head>
 <body>
 <header class="site-header">
@@ -60,15 +61,15 @@
 </header>
 <section class="hero">
 <div class="hero-media">
-<img class="photo-slot" src="images/hero.jpg" alt="Members of the Ghanaian Catholic Community of Chicago gathered together">
+<img class="photo-slot" data-content="home.hero.image" data-label="Top banner: Main photo" data-type="image" src="images/hero.jpg" alt="Members of the Ghanaian Catholic Community of Chicago gathered together">
 </div>
 <div class="container">
 <div class="hero-copy">
-<span class="hero-badge">A Community of the Archdiocese of Chicago</span>
-<span class="script-lead">Akwaaba.</span>
-<h1>Welcome home to faith, family &amp; culture.</h1>
+<span class="hero-badge" data-content="home.hero.badge" data-label="Top banner: Small label above the greeting">A Community of the Archdiocese of Chicago</span>
+<span class="script-lead" data-content="home.hero.greeting" data-label="Top banner: Greeting">Akwaaba.</span>
+<h1 data-content="home.hero.title" data-label="Top banner: Headline">Welcome home to faith, family &amp; culture.</h1>
 <div class="hero-rule"></div>
-<p class="lead">The Ghanaian Catholic Community of Chicago gathers to worship the Lord in our own language, music and tradition — united with all Catholics of Ghanaian descent across the city. We meet at Blessed Maria Gabriella Parish.</p>
+<p class="lead" data-content="home.hero.intro" data-label="Top banner: Introduction" data-type="long">The Ghanaian Catholic Community of Chicago gathers to worship the Lord in our own language, music and tradition — united with all Catholics of Ghanaian descent across the city. We meet at Blessed Maria Gabriella Parish.</p>
 <div class="hero-actions">
 <a href="contact.html" class="btn btn-gold">Plan a Visit</a>
 <a href="about.html" class="btn btn-outline">Learn More</a>
@@ -78,16 +79,16 @@
 </section>
 <div class="hero-stats">
 <div class="container">
-<div class="stat"><b>2017</b><span>Community inaugurated</span></div>
-<div class="stat"><b>2:00 PM</b><span>Sunday Ghanaian Mass</span></div>
-<div class="stat"><b>One</b><span>Family in faith &amp; culture</span></div>
+<div class="stat"><b data-content="home.stat1.value" data-label="Highlights: 1st big text">2017</b><span data-content="home.stat1.label" data-label="Highlights: 1st caption">Community inaugurated</span></div>
+<div class="stat"><b data-content="home.stat2.value" data-label="Highlights: 2nd big text">2:00 PM</b><span data-content="home.stat2.label" data-label="Highlights: 2nd caption">Sunday Ghanaian Mass</span></div>
+<div class="stat"><b data-content="home.stat3.value" data-label="Highlights: 3rd big text">One</b><span data-content="home.stat3.label" data-label="Highlights: 3rd caption">Family in faith &amp; culture</span></div>
 </div>
 </div>
 <section class="section-light">
 <div class="container">
 <div class="split">
 <div class="split-visual ghana-flag">
-<img class="photo-slot" src="images/community.jpg" alt="Members of the Ghanaian Catholic Community of Chicago together after Mass">
+<img class="photo-slot" data-content="home.about.image" data-label="Who We Are: Photo (replaces the flag)" data-type="image" src="images/community.jpg" alt="Members of the Ghanaian Catholic Community of Chicago together after Mass">
 <div class="glyph">
 <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M50 14 L58 40 L86 40 L63 56 L71 82 L50 66 L29 82 L37 56 L14 40 L42 40 Z" fill="#000000"/>
@@ -96,9 +97,9 @@
 </div>
 <div>
 <span class="eyebrow">Who We Are</span>
-<h2>One faith, expressed in our own voice</h2>
-<p>The Ghanaian Catholic Community of Chicago was born from the desire of Ghanaian immigrant Catholics to unite and worship the Lord in their own native languages and cultural expression, while remaining fully rooted in the Catholic Church. With the blessing of His Eminence Cardinal Blase J. Cupich and the Archdiocese of Chicago, our community was formally inaugurated in February 2017.</p>
-<p>Today we continue to gather each Sunday at Blessed Maria Gabriella Parish — praying, singing and celebrating together as one Ghanaian Catholic family in the heart of Chicago.</p>
+<h2 data-content="home.about.title" data-label="Who We Are: Heading">One faith, expressed in our own voice</h2>
+<p data-content="home.about.p1" data-label="Who We Are: 1st paragraph" data-type="long">The Ghanaian Catholic Community of Chicago was born from the desire of Ghanaian immigrant Catholics to unite and worship the Lord in their own native languages and cultural expression, while remaining fully rooted in the Catholic Church. With the blessing of His Eminence Cardinal Blase J. Cupich and the Archdiocese of Chicago, our community was formally inaugurated in February 2017.</p>
+<p data-content="home.about.p2" data-label="Who We Are: 2nd paragraph" data-type="long">Today we continue to gather each Sunday at Blessed Maria Gabriella Parish — praying, singing and celebrating together as one Ghanaian Catholic family in the heart of Chicago.</p>
 <a href="about.html" class="btn btn-outline-dark">Read our full story →</a>
 </div>
 </div>
@@ -108,21 +109,21 @@
 <div class="container">
 <div class="section-head center">
 <span class="eyebrow" style="justify-content:center;display:flex;">Join Us</span>
-<h2>What you'll find in our community</h2>
-<p>A warm, welcoming parish family that blends the richness of Ghanaian culture with the beauty of the Catholic Mass.</p>
+<h2 data-content="home.features.title" data-label="What You'll Find: Heading">What you'll find in our community</h2>
+<p data-content="home.features.intro" data-label="What You'll Find: Introduction" data-type="long">A warm, welcoming parish family that blends the richness of Ghanaian culture with the beauty of the Catholic Mass.</p>
 </div>
 <div class="grid-3">
 <div class="card">
-<h3>Sunday Ghanaian Mass</h3>
-<p>Holy Mass celebrated with Ghanaian hymns, drumming and vibrant worship every Sunday at 2:00 PM.</p>
+<h3 data-content="home.feature1.title" data-label="What You'll Find: 1st card title">Sunday Ghanaian Mass</h3>
+<p data-content="home.feature1.text" data-label="What You'll Find: 1st card text" data-type="long">Holy Mass celebrated with Ghanaian hymns, drumming and vibrant worship every Sunday at 2:00 PM.</p>
 </div>
 <div class="card">
-<h3>Charismatic Renewal &amp; Prayer</h3>
-<p>Home to the Ghanaian Catholic Charismatic Renewal prayer group, gathering for praise, intercession and fellowship.</p>
+<h3 data-content="home.feature2.title" data-label="What You'll Find: 2nd card title">Charismatic Renewal &amp; Prayer</h3>
+<p data-content="home.feature2.text" data-label="What You'll Find: 2nd card text" data-type="long">Home to the Ghanaian Catholic Charismatic Renewal prayer group, gathering for praise, intercession and fellowship.</p>
 </div>
 <div class="card">
-<h3>Culture &amp; Fellowship</h3>
-<p>Choir, cultural celebrations, hospitality and youth activities that keep our Ghanaian heritage alive.</p>
+<h3 data-content="home.feature3.title" data-label="What You'll Find: 3rd card title">Culture &amp; Fellowship</h3>
+<p data-content="home.feature3.text" data-label="What You'll Find: 3rd card text" data-type="long">Choir, cultural celebrations, hospitality and youth activities that keep our Ghanaian heritage alive.</p>
 </div>
 </div>
 </div>
@@ -131,22 +132,22 @@
 <div class="container">
 <div class="section-head">
 <span class="eyebrow">Worship With Us</span>
-<h2>Sunday Mass Schedule</h2>
+<h2 data-content="home.mass.title" data-label="Mass Schedule: Heading">Sunday Mass Schedule</h2>
 </div>
 <div class="mass-card">
 <div class="mass-row">
 <div>
-<h4>Ghanaian Catholic Community Mass</h4>
-<span class="lang">English &amp; Ghanaian languages</span>
+<h4 data-content="home.mass1.name" data-label="Mass Schedule: 1st Mass name">Ghanaian Catholic Community Mass</h4>
+<span class="lang" data-content="home.mass1.detail" data-label="Mass Schedule: 1st Mass detail">English &amp; Ghanaian languages</span>
 </div>
-<div class="time">Sun · 2:00 PM</div>
+<div class="time" data-content="home.mass1.time" data-label="Mass Schedule: 1st Mass time">Sun · 2:00 PM</div>
 </div>
 <div class="mass-row">
 <div>
-<h4>Parish Mass Schedule (English &amp; Spanish)</h4>
-<span class="lang">Blessed Maria Gabriella Parish</span>
+<h4 data-content="home.mass2.name" data-label="Mass Schedule: 2nd Mass name">Parish Mass Schedule (English &amp; Spanish)</h4>
+<span class="lang" data-content="home.mass2.detail" data-label="Mass Schedule: 2nd Mass detail">Blessed Maria Gabriella Parish</span>
 </div>
-<div class="time">Contact Office</div>
+<div class="time" data-content="home.mass2.time" data-label="Mass Schedule: 2nd Mass time">Contact Office</div>
 </div>
 </div>
 <div class="notice">
@@ -158,9 +159,9 @@
 <div class="container">
 <div class="cta-band invite">
 <div class="invite-copy">
-<span class="invite-kicker">Every Sunday · 2:00 PM</span>
-<h3>Plan your first visit</h3>
-<p>We'd love to welcome you in person. Come as you are — you'll find a seat, a song you know, and a family waiting at Blessed Maria Gabriella Parish, 2248 W Washington Blvd.</p>
+<span class="invite-kicker" data-content="home.invite.kicker" data-label="Plan a Visit banner: Small label">Every Sunday · 2:00 PM</span>
+<h3 data-content="home.invite.title" data-label="Plan a Visit banner: Heading">Plan your first visit</h3>
+<p data-content="home.invite.text" data-label="Plan a Visit banner: Text" data-type="long">We'd love to welcome you in person. Come as you are — you'll find a seat, a song you know, and a family waiting at Blessed Maria Gabriella Parish, 2248 W Washington Blvd.</p>
 </div>
 <div class="invite-actions">
 <a href="contact.html" class="btn btn-gold">Get Directions</a>
@@ -228,6 +229,9 @@
 </div>
 </div>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/site-data.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

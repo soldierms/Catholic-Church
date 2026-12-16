@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css" />
+<script>document.documentElement.classList.add("content-pending");setTimeout(function(){document.documentElement.classList.remove("content-pending")},2500);</script>
 </head>
 <body>
 <header class="site-header">
@@ -61,55 +62,20 @@
 <section class="page-hero">
 <div class="container">
 <div class="breadcrumb"><a href="index.html">Home</a> / Ministries</div>
-<h1>Ministries &amp; Groups</h1>
-<p>There is a place for every gift here. Come grow in faith and friendship with fellow Ghanaian Catholics.</p>
+<h1 data-content="ministries.hero.title" data-label="Top banner: Heading">Ministries &amp; Groups</h1>
+<p data-content="ministries.hero.intro" data-label="Top banner: Introduction" data-type="long">There is a place for every gift here. Come grow in faith and friendship with fellow Ghanaian Catholics.</p>
 </div>
 </section>
 <section class="section-light">
 <div class="container">
-<div class="min-list">
-<div class="min-item">
-<div class="num">01</div>
-<div>
-<h3>Ghanaian Catholic Charismatic Renewal</h3>
-<p>A prayer group devoted to praise, worship and the charismatic gifts of the Holy Spirit, meeting regularly at Blessed Maria Gabriella Parish. Part of the wider Ghanaian Catholic Charismatic Renewal — North America (GCCRNA) network of prayer groups across the continent.</p>
+<div class="min-list" id="ministries-list" aria-busy="true">
+<div class="skeleton skeleton-row" aria-hidden="true"></div>
+<div class="skeleton skeleton-row" aria-hidden="true"></div>
+<div class="skeleton skeleton-row" aria-hidden="true"></div>
+<div class="skeleton skeleton-row" aria-hidden="true"></div>
 </div>
-</div>
-<div class="min-item">
-<div class="num">02</div>
-<div>
-<h3>Choir &amp; Music Ministry</h3>
-<p>Our choir leads the congregation in Ghanaian hymns, traditional drumming and joyful praise, bringing the sound of home into every Mass.</p>
-</div>
-</div>
-<div class="min-item">
-<div class="num">03</div>
-<div>
-<h3>Hospitality &amp; Welcoming Committee</h3>
-<p>Greeting newcomers, ushering, and organizing fellowship after Mass so that every visitor feels the warmth of Ghanaian hospitality — Akwaaba.</p>
-</div>
-</div>
-<div class="min-item">
-<div class="num">04</div>
-<div>
-<h3>Women's &amp; Men's Fellowship</h3>
-<p>Groups for the women and men of the community to grow together in prayer, mutual support, and service to the parish and wider community.</p>
-</div>
-</div>
-<div class="min-item">
-<div class="num">05</div>
-<div>
-<h3>Youth &amp; Young Adults</h3>
-<p>Nurturing the next generation of Ghanaian Catholics — passing on the faith, language and culture through fellowship, mentorship and service.</p>
-</div>
-</div>
-<div class="min-item">
-<div class="num">06</div>
-<div>
-<h3>Cultural &amp; Community Events</h3>
-<p>Celebrating feast days, Ghana's national holidays, and community milestones together — food, dance, and fellowship included.</p>
-</div>
-</div>
+<div class="notice" id="ministries-empty" hidden>
+<p><strong>Ministry details coming soon.</strong> Call the parish office at <a href="tel:+13127331068" style="color:var(--gold-dark);font-weight:600;">312-733-1068</a> to find a group.</p>
 </div>
 </div>
 </section>
@@ -117,8 +83,8 @@
 <div class="container">
 <div class="patron">
 <div>
-<h3 style="margin-bottom:8px;">Get involved</h3>
-<p style="margin-bottom:16px;">Whether you have a season, a Sunday, or a lifetime to give — there is a ministry for you. Reach out to the parish office and we'll connect you with a group leader.</p>
+<h3 style="margin-bottom:8px;" data-content="ministries.involved.title" data-label="Get Involved: Heading">Get involved</h3>
+<p style="margin-bottom:16px;" data-content="ministries.involved.text" data-label="Get Involved: Text" data-type="long">Whether you have a season, a Sunday, or a lifetime to give — there is a ministry for you. Reach out to the parish office and we'll connect you with a group leader.</p>
 <a href="contact.html" class="btn btn-primary">Contact Us to Join</a>
 </div>
 </div>
@@ -183,6 +149,9 @@
 </div>
 </div>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/site-data.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

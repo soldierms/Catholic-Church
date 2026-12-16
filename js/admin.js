@@ -16,6 +16,9 @@ document.addEventListener("DOMContentLoaded", function () {
     loadEvents();
     loadPhotos();
     loadExecs();
+    ministriesManager.load();
+    staffManager.load();
+    document.querySelectorAll(".page-editor").forEach(function (el) { buildPageEditor(el); });
   }
   function showLoggedOut() {
     loginView.hidden = false;
@@ -388,4 +391,321 @@ document.addEventListener("DOMContentLoaded", function () {
         execSubmit.disabled = false;
       });
   });
+
+  var SETUP_HINT = "This isn't set up yet. Run supabase/pages.sql once in the Supabase SQL Editor.";
+  function isMissingTable(error) {
+    return error && (error.code === "PGRST205" || error.code === "42P01");
+  }
+
+  // ---- Simple lists (Ministries, Parish Staff) ----
+  // One add/edit form plus a list with Edit/Delete per row, driven by the
+  // ids "<prefix>-form", "<prefix>-<field>", "<prefix>-admin-list", ...
+  function makeListManager(cfg) {
+    var $ = function (id) { return document.getElementById(cfg.prefix + "-" + id); };
+    var form = $("form"), errorEl = $("error"), list = $("admin-list"), empty = $("admin-empty");
+    var titleEl = $("form-title"), submit = $("submit"), cancel = $("cancel");
+    var editing = null;
+
+    function reset() {
+      editing = null;
+      form.reset();
+      $("order").value = 100;
+      titleEl.textContent = "Add " + cfg.noun;
+      submit.textContent = "Add";
+      cancel.hidden = true;
+      errorEl.hidden = true;
+    }
+    function startEdit(row) {
+      editing = row;
+      cfg.fields.forEach(function (f) { $(f).value = row[f] || ""; });
+      $("order").value = row.sort_order == null ? 100 : row.sort_order;
+      titleEl.textContent = "Edit " + row[cfg.fields[0]];
+      submit.textContent = "Save Changes";
+      cancel.hidden = false;
+      form.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    function load() {
+      client.from(cfg.table).select("*")
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: true })
+        .then(function (result) {
+          list.innerHTML = "";
+          if (result.error) {
+            empty.textContent = isMissingTable(result.error) ? SETUP_HINT : result.error.message;
+            empty.hidden = false;
+            return;
+          }
+          var rows = result.data || [];
+          empty.textContent = "Nothing here yet.";
+          empty.hidden = rows.length > 0;
+          rows.forEach(function (row) {
+            var item = document.createElement("div");
+            item.className = "admin-list-item";
+            var info = document.createElement("div");
+            info.style.flex = "1";
+            var strong = document.createElement("strong");
+            strong.textContent = row[cfg.fields[0]];
+            var meta = document.createElement("div");
+            meta.textContent = cfg.meta(row);
+            info.appendChild(strong);
+            info.appendChild(meta);
+
+            var edit = document.createElement("button");
+            edit.type = "button";
+            edit.className = "btn btn-outline-dark admin-delete";
+            edit.textContent = "Edit";
+            edit.addEventListener("click", function () { startEdit(row); });
+
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "btn btn-outline-dark admin-delete";
+            del.textContent = "Delete";
+            del.addEventListener("click", function () {
+              if (!window.confirm('Remove "' + row[cfg.fields[0]] + '" from the site?')) return;
+              client.from(cfg.table).delete().eq("id", row.id).then(function () {
+                if (editing && editing.id === row.id) reset();
+                load();
+              });
+            });
+
+            item.appendChild(info);
+            item.appendChild(edit);
+            item.appendChild(del);
+            list.appendChild(item);
+          });
+        });
+    }
+    cancel.addEventListener("click", reset);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      errorEl.hidden = true;
+      submit.disabled = true;
+      var fields = { sort_order: parseInt($("order").value, 10) || 0 };
+      cfg.fields.forEach(function (f) { fields[f] = $(f).value.trim() || null; });
+      var query = editing
+        ? client.from(cfg.table).update(fields).eq("id", editing.id)
+        : client.from(cfg.table).insert(fields);
+      query.then(function (res) {
+        submit.disabled = false;
+        if (res.error) {
+          errorEl.textContent = isMissingTable(res.error) ? SETUP_HINT : res.error.message;
+          errorEl.hidden = false;
+          return;
+        }
+        reset();
+        load();
+      });
+    });
+    return { load: load };
+  }
+
+  var ministriesManager = makeListManager({
+    prefix: "min", table: "ministries", noun: "a Ministry",
+    fields: ["name", "description"],
+    meta: function (r) {
+      var d = r.description || "";
+      return d.length > 90 ? d.slice(0, 90) + "…" : d;
+    },
+  });
+  var staffManager = makeListManager({
+    prefix: "staff", table: "parish_staff", noun: "a Staff Member",
+    fields: ["name", "role", "contact"],
+    meta: function (r) { return r.role + (r.contact ? " · " + r.contact : ""); },
+  });
+
+  // ---- Page text & photos ----
+  // The editable items are read from the live page itself (elements marked
+  // data-content / data-content-href), so the boxes here always match the
+  // page, and each starts with the page's original wording.
+  function textOf(el, keepLines) {
+    var clone = el.cloneNode(true);
+    clone.querySelectorAll("br").forEach(function (br) { br.replaceWith("\n"); });
+    var lines = clone.textContent.split("\n").map(function (l) { return l.replace(/\s+/g, " ").trim(); });
+    return keepLines ? lines.filter(Boolean).join("\n") : lines.join(" ").replace(/\s+/g, " ").trim();
+  }
+  function readFields(doc) {
+    var fields = [];
+    doc.querySelectorAll("[data-content], [data-content-href]").forEach(function (el) {
+      var isHref = el.hasAttribute("data-content-href");
+      var type = isHref ? "href" : el.getAttribute("data-type") || "text";
+      var original;
+      if (isHref) original = (el.getAttribute("href") || "").replace(/^(tel:|mailto:)/, "");
+      else if (type === "image") original = el.getAttribute("src") || "";
+      else if (type === "lines") {
+        original = Array.prototype.map.call(el.children, function (c) { return textOf(c); }).filter(Boolean).join("\n");
+      } else original = textOf(el, type === "long");
+      var label = el.getAttribute("data-label") || "";
+      var cut = label.indexOf(": ");
+      fields.push({
+        key: el.getAttribute(isHref ? "data-content-href" : "data-content"),
+        type: type,
+        hrefType: el.getAttribute("data-href-type"),
+        group: cut > 0 ? label.slice(0, cut) : "Page",
+        label: cut > 0 ? label.slice(cut + 2) : label,
+        original: original,
+      });
+    });
+    return fields;
+  }
+  function imgSrc(value) {
+    return /^(https?:|images\/|\/)/.test(value) ? value : window.SUPABASE_URL + "/storage/v1/object/public/gallery/" + value;
+  }
+
+  function buildPageEditor(container, message) {
+    var page = container.getAttribute("data-page");
+    container.innerHTML = '<p class="admin-empty">Loading…</p>';
+    Promise.all([
+      fetch(page, { cache: "no-store" }).then(function (r) { return r.text(); }),
+      client.from("site_content").select("key,value"),
+    ]).then(function (results) {
+      var doc = new DOMParser().parseFromString(results[0], "text/html");
+      var fields = readFields(doc);
+      var dbRes = results[1];
+      container.innerHTML = "";
+      if (dbRes.error) {
+        container.innerHTML = '<p class="admin-error"></p>';
+        container.firstChild.textContent = isMissingTable(dbRes.error) ? SETUP_HINT : dbRes.error.message;
+        return;
+      }
+      var saved = {};
+      (dbRes.data || []).forEach(function (r) { saved[r.key] = r.value; });
+
+      var form = document.createElement("form");
+      form.className = "admin-form page-form";
+      var inputs = [];
+      var currentGroup = null, fieldset = null;
+
+      fields.forEach(function (f) {
+        if (f.group !== currentGroup) {
+          currentGroup = f.group;
+          fieldset = document.createElement("fieldset");
+          fieldset.className = "page-group";
+          var legend = document.createElement("legend");
+          legend.textContent = f.group;
+          fieldset.appendChild(legend);
+          form.appendChild(fieldset);
+        }
+        var hasSaved = Object.prototype.hasOwnProperty.call(saved, f.key);
+        var current = hasSaved ? saved[f.key] : f.original;
+
+        var wrap = document.createElement("div");
+        wrap.className = "page-field";
+        var head = document.createElement("div");
+        head.className = "page-field-head";
+        var lab = document.createElement("label");
+        lab.textContent = f.label;
+        lab.htmlFor = "pf-" + f.key;
+        head.appendChild(lab);
+        if (hasSaved) {
+          var badge = document.createElement("span");
+          badge.className = "page-badge";
+          badge.textContent = "Edited";
+          var resetBtn = document.createElement("button");
+          resetBtn.type = "button";
+          resetBtn.className = "page-reset";
+          resetBtn.textContent = "Reset";
+          resetBtn.addEventListener("click", function () {
+            if (!window.confirm('Put "' + f.label + '" back to the original?')) return;
+            client.from("site_content").delete().eq("key", f.key).then(function () {
+              buildPageEditor(container);
+            });
+          });
+          head.appendChild(badge);
+          head.appendChild(resetBtn);
+        }
+        wrap.appendChild(head);
+
+        var input;
+        if (f.type === "image") {
+          var preview = document.createElement("img");
+          preview.className = "page-image-preview";
+          preview.alt = "";
+          preview.src = imgSrc(current);
+          preview.addEventListener("error", function () {
+            preview.replaceWith(Object.assign(document.createElement("p"), { className: "admin-empty", textContent: "No photo yet." }));
+          });
+          wrap.appendChild(preview);
+          input = document.createElement("input");
+          input.type = "file";
+          input.accept = "image/*";
+        } else if (f.type === "long" || f.type === "lines") {
+          input = document.createElement("textarea");
+          input.rows = Math.min(8, Math.max(3, current.split("\n").length + 1));
+          input.value = current;
+        } else {
+          input = document.createElement("input");
+          input.type = f.hrefType === "email" ? "email" : "text";
+          input.value = current;
+        }
+        input.id = "pf-" + f.key;
+        wrap.appendChild(input);
+        fieldset.appendChild(wrap);
+        inputs.push({ field: f, input: input, current: current });
+      });
+
+      var save = document.createElement("button");
+      save.type = "submit";
+      save.className = "btn btn-primary";
+      save.textContent = "Save changes";
+      var status = document.createElement("p");
+      status.className = "admin-note";
+      status.setAttribute("role", "status");
+      if (typeof message === "string") status.textContent = message;
+      form.appendChild(save);
+      form.appendChild(status);
+      container.appendChild(form);
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        save.disabled = true;
+        status.textContent = "Saving…";
+        var jobs = inputs.map(function (item) {
+          var f = item.field;
+          if (f.type === "image") {
+            var file = item.input.files[0];
+            if (!file) return Promise.resolve(null);
+            var path = "site/" + Date.now() + "-" + file.name.replace(/[^a-zA-Z0-9.\-_]/g, "-");
+            return client.storage.from("gallery").upload(path, file).then(function (res) {
+              if (res.error) throw res.error;
+              return { key: f.key, value: path };
+            });
+          }
+          var value = item.input.value.trim();
+          if (value === item.current.trim()) return Promise.resolve(null);
+          return Promise.resolve({ key: f.key, value: value });
+        });
+        Promise.all(jobs)
+          .then(function (rows) {
+            rows = rows.filter(Boolean).map(function (r) {
+              r.updated_at = new Date().toISOString();
+              return r;
+            });
+            if (!rows.length) return 0;
+            return client.from("site_content").upsert(rows).then(function (res) {
+              if (res.error) throw res.error;
+              return rows.length;
+            });
+          })
+          .then(function (count) {
+            save.disabled = false;
+            if (!count) {
+              status.textContent = "Nothing changed.";
+              return;
+            }
+            buildPageEditor(
+              container,
+              "Saved " + count + (count === 1 ? " change" : " changes") + ". Refresh the page on the site to see it."
+            );
+          })
+          .catch(function (err) {
+            save.disabled = false;
+            status.textContent = "";
+            var msg = isMissingTable(err) ? SETUP_HINT : err.message || "Could not save.";
+            window.alert(msg);
+          });
+      });
+    }).catch(function () {
+      container.innerHTML = '<p class="admin-error">Could not load this page’s content. Check your connection and refresh.</p>';
+    });
+  }
 });
