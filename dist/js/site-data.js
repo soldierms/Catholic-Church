@@ -70,4 +70,68 @@ if (galleryEmpty) galleryEmpty.hidden = true;
 if (window.GCCWireGalleryTiles) window.GCCWireGalleryTiles();
 });
 }
+var clergyGrid = document.getElementById("clergy-list");
+var officersGrid = document.getElementById("officers-list");
+if (clergyGrid || officersGrid) {
+var initials = function (name) {
+return name
+.replace(/^(rev\.?|fr\.?|mr\.?|mrs\.?|ms\.?|dr\.?|nana|very)\s+/gi, "")
+.split(/\s+/)
+.filter(Boolean)
+.slice(0, 2)
+.map(function (w) { return w.charAt(0).toUpperCase(); })
+.join("");
+};
+var buildCard = function (row) {
+var card = document.createElement("div");
+card.className = "staff-card";
+var avatar = document.createElement("div");
+avatar.className = "staff-avatar";
+if (row.photo_path) {
+var img = document.createElement("img");
+img.src = window.SUPABASE_URL + "/storage/v1/object/public/gallery/" + row.photo_path;
+img.alt = row.name;
+img.loading = "lazy";
+img.addEventListener("error", function () {
+avatar.classList.remove("has-img");
+avatar.textContent = initials(row.name);
+});
+avatar.classList.add("has-img");
+avatar.appendChild(img);
+} else {
+avatar.textContent = initials(row.name);
+}
+var name = document.createElement("h4");
+name.textContent = row.name;
+var role = document.createElement("div");
+role.className = "role";
+role.textContent = row.role;
+card.appendChild(avatar);
+card.appendChild(name);
+card.appendChild(role);
+if (row.bio) {
+var bio = document.createElement("p");
+bio.className = "bio";
+bio.textContent = row.bio;
+card.appendChild(bio);
+}
+return card;
+};
+client
+.from("executives")
+.select("*")
+.order("sort_order", { ascending: true })
+.then(function (result) {
+var rows = result.data;
+if (result.error || !rows || !rows.length) return;
+[[clergyGrid, "clergy"], [officersGrid, "officer"]].forEach(function (pair) {
+var grid = pair[0];
+if (!grid) return;
+var group = rows.filter(function (r) { return r.category === pair[1]; });
+if (!group.length) return;
+grid.innerHTML = "";
+group.forEach(function (r) { grid.appendChild(buildCard(r)); });
+});
+});
+}
 });

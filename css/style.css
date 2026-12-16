@@ -878,6 +878,9 @@ section { padding: 100px 0; }
   font-size: 1.25rem;
   box-shadow: var(--shadow-blue), inset 0 0 0 2px rgba(242, 201, 76, 0.5);
 }
+.staff-avatar.has-img { width: 112px; height: 112px; overflow: hidden; padding: 0; }
+.staff-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; }
+.staff-card .bio { font-size: 0.9rem; line-height: 1.55; color: var(--slate-soft); margin: 0; }
 .staff-card h4 { margin-bottom: 4px; font-size: 1.03rem; }
 .staff-card .role {
   color: var(--blue);
@@ -1271,6 +1274,7 @@ body.lightbox-open { overflow: hidden; }
   color: var(--slate);
 }
 .admin-form input,
+.admin-form select,
 .admin-form textarea {
   font-family: var(--font-body);
   font-size: 0.95rem;
@@ -1282,6 +1286,7 @@ body.lightbox-open { overflow: hidden; }
   color: var(--slate);
 }
 .admin-form input:focus,
+.admin-form select:focus,
 .admin-form textarea:focus { outline: none; border-color: var(--gold); }
 .admin-form button { justify-self: start; }
 .admin-error {

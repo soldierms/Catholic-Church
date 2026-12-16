@@ -28,7 +28,7 @@
 <div class="container">
 <span class="hero-badge">Staff Only</span>
 <h1>Admin</h1>
-<p>Manage the events and gallery photos shown on the public site.</p>
+<p>Manage the events, gallery photos and executive profiles shown on the public site.</p>
 </div>
 </section>
 <section class="section-light">
@@ -54,6 +54,7 @@
 <div class="admin-tabs">
 <button type="button" class="admin-tab active" data-tab="events">Events</button>
 <button type="button" class="admin-tab" data-tab="gallery">Gallery</button>
+<button type="button" class="admin-tab" data-tab="executives">Executives</button>
 </div>
 <div class="admin-tab-panel" id="tab-events">
 <div class="admin-panel">
@@ -102,6 +103,42 @@
 <h3>Current Photos</h3>
 <div id="gallery-admin-list" class="admin-list"></div>
 <p id="gallery-admin-empty" class="admin-empty">No photos yet.</p>
+</div>
+</div>
+<div class="admin-tab-panel" id="tab-executives" hidden>
+<div class="admin-panel">
+<h3 id="exec-form-title">Add an Executive</h3>
+<form id="exec-form" class="admin-form">
+<label>Full name
+<input type="text" id="exec-name" required placeholder="e.g. Mr. Kofi Mensah">
+</label>
+<label>Position
+<input type="text" id="exec-role" required placeholder="e.g. Treasurer">
+</label>
+<label>Group
+<select id="exec-category">
+<option value="officer">Executive officer</option>
+<option value="clergy">Clergy / spiritual leadership</option>
+</select>
+</label>
+<label>Short profile (optional)
+<textarea id="exec-bio" rows="3" placeholder="A sentence or two about their role or service"></textarea>
+</label>
+<label>Photo (optional)
+<input type="file" id="exec-photo" accept="image/*">
+</label>
+<label>Display order (smaller numbers show first)
+<input type="number" id="exec-order" value="100" min="0" step="1">
+</label>
+<button type="submit" class="btn btn-primary" id="exec-submit">Add Executive</button>
+<button type="button" class="btn btn-outline-dark" id="exec-cancel" hidden>Cancel editing</button>
+<p class="admin-error" id="exec-error" hidden></p>
+</form>
+</div>
+<div class="admin-panel">
+<h3>Current Executives</h3>
+<div id="exec-admin-list" class="admin-list"></div>
+<p id="exec-admin-empty" class="admin-empty">No executives yet.</p>
 </div>
 </div>
 </div>
