@@ -690,6 +690,7 @@ section { padding: 100px 0; }
   justify-content: center;
 }
 .split-visual .glyph svg { width: 42%; opacity: 0.95; }
+.split-visual.has-photo .glyph { display: none; } /* beats .split-visual .glyph above */
 
 /* Ghana's flag - red, gold, green bands with the black star - scoped to
    this one instance so it doesn't repaint the About page's cross card,
@@ -704,6 +705,12 @@ section { padding: 100px 0; }
   border-color: var(--blue-deep);
 }
 .split-visual.ghana-flag .glyph svg { width: 30%; }
+
+/* Our Story: a wide group photo, so the frame takes the photo's own
+   proportions instead of the tall 4:5 card (which would crop out most of
+   the people). */
+.split-visual.story-photo { aspect-ratio: 1216 / 514; align-self: center; }
+.split-visual.story-photo.has-photo { border-width: 2px; }
 
 .timeline { margin-top: 10px; }
 .timeline-item {
@@ -2213,3 +2220,9 @@ section { position: relative; }
   border: 1px solid var(--line);
 }
 .page-form .admin-empty { margin: 0; }
+
+/* Tablets/phones: the stacked layout caps .split-visual at 380px, which is
+   fine for a tall card but leaves a wide photo tiny. */
+@media (max-width: 980px) {
+  .split-visual.story-photo { max-width: 640px; }
+}
