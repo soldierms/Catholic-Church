@@ -54,8 +54,34 @@ document.addEventListener("DOMContentLoaded", function () {
   // stays whenever the admin has not changed an item or the database can't
   // be reached.
   var contentEls = document.querySelectorAll("[data-content], [data-content-href]");
+  // Contact page "reason" chips: each starts an email to the address on the
+  // Email card (so an address changed in the admin is used), with the chip's
+  // topic as the subject. Re-run after the admin's saved chips are applied.
+  function wireReasonChips() {
+    var emailLink = document.querySelector('[data-content-href="contact.email.address"]');
+    var address = emailLink ? (emailLink.getAttribute("href") || "").replace(/^mailto:/, "").split("?")[0] : "";
+    if (!address) return;
+    document.querySelectorAll(".reason-row .reason-chip").forEach(function (chip) {
+      var topic = chip.textContent.replace(/\s+/g, " ").trim();
+      if (!topic) return;
+      var link = chip;
+      if (chip.tagName !== "A") {
+        link = document.createElement("a");
+        link.className = chip.className;
+        link.textContent = topic;
+        chip.replaceWith(link);
+      }
+      link.href = "mailto:" + address +
+        "?subject=" + encodeURIComponent(topic) +
+        "&body=" + encodeURIComponent("Hello,\n\nI'm getting in touch about: " + topic + ".\n\n");
+      link.title = "Email us about " + topic.toLowerCase();
+      link.setAttribute("aria-label", "Email us about " + topic.toLowerCase());
+    });
+  }
+  wireReasonChips();
   function contentDone() {
     document.documentElement.classList.remove("content-pending");
+    wireReasonChips();
   }
   if (!sections.length && !contentEls.length) return contentDone();
 

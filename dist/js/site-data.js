@@ -36,8 +36,31 @@ var officers = section("officers-list", "officers-empty");
 var ministries = section("ministries-list", "ministries-empty");
 var staff = section("staff-list", "staff-empty");
 var contentEls = document.querySelectorAll("[data-content], [data-content-href]");
+function wireReasonChips() {
+var emailLink = document.querySelector('[data-content-href="contact.email.address"]');
+var address = emailLink ? (emailLink.getAttribute("href") || "").replace(/^mailto:/, "").split("?")[0] : "";
+if (!address) return;
+document.querySelectorAll(".reason-row .reason-chip").forEach(function (chip) {
+var topic = chip.textContent.replace(/\s+/g, " ").trim();
+if (!topic) return;
+var link = chip;
+if (chip.tagName !== "A") {
+link = document.createElement("a");
+link.className = chip.className;
+link.textContent = topic;
+chip.replaceWith(link);
+}
+link.href = "mailto:" + address +
+"?subject=" + encodeURIComponent(topic) +
+"&body=" + encodeURIComponent("Hello,\n\nI'm getting in touch about: " + topic + ".\n\n");
+link.title = "Email us about " + topic.toLowerCase();
+link.setAttribute("aria-label", "Email us about " + topic.toLowerCase());
+});
+}
+wireReasonChips();
 function contentDone() {
 document.documentElement.classList.remove("content-pending");
+wireReasonChips();
 }
 if (!sections.length && !contentEls.length) return contentDone();
 if (typeof supabase === "undefined" || !window.SUPABASE_URL) {
