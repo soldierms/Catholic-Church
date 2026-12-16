@@ -1788,19 +1788,22 @@ section { position: relative; }
   .invite-actions { grid-column: 1 / -1; justify-content: flex-start; }
 }
 
-/* One compact step for laptop widths, so a 1280px screen keeps the full
-   nav rather than dropping to the hamburger. Measured: the full-size row
-   needs 1211px and this one 1084px, against (viewport - 48px) available. */
-@media (min-width: 1201px) and (max-width: 1340px) {
-  .nav-link { font-size: 0.875rem; padding: 8px 11px; }
-  .brand-text .name { font-size: 1.12rem; }
-  .nav-cta .btn-visit { padding: 11px 20px; }
+/* Laptop steps, so 1280-1470px screens keep the full eight-item nav rather
+   than dropping to the hamburger. The full-size row needs ~1394px of a
+   header capped at 1440px, so it only fits from ~1481px. Each step below is
+   sized to leave real slack after a classic (non-overlay) scrollbar, which
+   alone can eat ~15-17px of layout width. */
+@media (min-width: 1401px) and (max-width: 1480px) {
+  .nav-link { font-size: 0.9rem; padding: 9px 12px; }
+}
+@media (min-width: 1241px) and (max-width: 1400px) {
+  .nav-link { font-size: 0.84rem; padding: 8px 8px; }
+  .brand-text .name { font-size: 1.04rem; }
+  .nav-cta .btn-visit { padding: 11px 16px; }
 }
 
-/* Hamburger takes over while the full row still has real room to spare. A
-   classic (non-overlay) scrollbar alone can eat ~15-17px of layout width,
-   so "fits with a few pixels left" is not a fit. */
-@media (max-width: 1200px) {
+/* Hamburger takes over while the full row still has real room to spare. */
+@media (max-width: 1240px) {
 
   .nav-links, .nav-cta .hide-mobile { display: none; }
   .nav-toggle { display: block; }
