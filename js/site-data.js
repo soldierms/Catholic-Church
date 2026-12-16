@@ -54,16 +54,19 @@ document.addEventListener("DOMContentLoaded", function () {
   // stays whenever the admin has not changed an item or the database can't
   // be reached.
   var contentEls = document.querySelectorAll("[data-content], [data-content-href]");
-  // Contact page "reason" chips: each starts an email to the address on the
-  // Email card (so an address changed in the admin is used), with the chip's
-  // topic as the subject. Re-run after the admin's saved chips are applied.
+  // Contact page "reason" chips: each picks its topic in the message form
+  // below and jumps there (works on any device, unlike mailto links). They
+  // are re-wired after the admin's saved chips replace the built-in ones.
+  var messageForm = document.getElementById("message-form");
+  var topicSelect = document.getElementById("msg-topic");
   function wireReasonChips() {
-    var emailLink = document.querySelector('[data-content-href="contact.email.address"]');
-    var address = emailLink ? (emailLink.getAttribute("href") || "").replace(/^mailto:/, "").split("?")[0] : "";
-    if (!address) return;
-    document.querySelectorAll(".reason-row .reason-chip").forEach(function (chip) {
+    var chips = document.querySelectorAll(".reason-row .reason-chip");
+    if (!chips.length) return;
+    var topics = [];
+    chips.forEach(function (chip) {
       var topic = chip.textContent.replace(/\s+/g, " ").trim();
       if (!topic) return;
+      topics.push(topic);
       var link = chip;
       if (chip.tagName !== "A") {
         link = document.createElement("a");
@@ -71,14 +74,97 @@ document.addEventListener("DOMContentLoaded", function () {
         link.textContent = topic;
         chip.replaceWith(link);
       }
-      link.href = "mailto:" + address +
-        "?subject=" + encodeURIComponent(topic) +
-        "&body=" + encodeURIComponent("Hello,\n\nI'm getting in touch about: " + topic + ".\n\n");
-      link.title = "Email us about " + topic.toLowerCase();
-      link.setAttribute("aria-label", "Email us about " + topic.toLowerCase());
+      link.href = "#message";
+      link.setAttribute("data-topic", topic);
+      link.setAttribute("aria-label", "Send us a message about " + topic.toLowerCase());
+    });
+    if (topicSelect) {
+      var chosen = topicSelect.value;
+      topicSelect.innerHTML = "";
+      [""].concat(topics, ["Something else"]).forEach(function (t) {
+        var opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = t || "Choose a topic (optional)";
+        topicSelect.appendChild(opt);
+      });
+      if (chosen && topics.concat(["Something else"]).indexOf(chosen) >= 0) topicSelect.value = chosen;
+    }
+  }
+  var reasonRow = document.querySelector(".reason-row");
+  if (reasonRow && messageForm) {
+    reasonRow.addEventListener("click", function (event) {
+      var chip = event.target.closest(".reason-chip[data-topic]");
+      if (!chip) return;
+      event.preventDefault();
+      if (topicSelect) topicSelect.value = chip.getAttribute("data-topic");
+      messageForm.scrollIntoView({ behavior: "smooth", block: "start" });
+      var first = document.getElementById("msg-name");
+      if (first) setTimeout(function () { first.focus({ preventScroll: true }); }, 450);
     });
   }
   wireReasonChips();
+
+  // ---- Contact page message form ----
+  // Set up before anything that can return early, so the Send button is
+  // always handled here: if the browser submitted the form itself, the
+  // visitor's details would end up in the page address.
+  if (messageForm) {
+    var status = document.getElementById("msg-status");
+    var submitBtn = document.getElementById("msg-submit");
+    var messageClient = null;
+    var getClient = function () {
+      if (!messageClient && typeof supabase !== "undefined" && window.SUPABASE_URL) {
+        messageClient = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+      }
+      return messageClient;
+    };
+    var val = function (id) { return document.getElementById(id).value.trim(); };
+    var say = function (text, kind) {
+      status.textContent = text;
+      status.className = "message-status" + (kind ? " is-" + kind : "");
+    };
+    var failed = function () {
+      var emailLink = document.querySelector('[data-content-href="contact.email.address"]');
+      var address = emailLink ? emailLink.getAttribute("href").replace(/^mailto:/, "") : "";
+      say("Sorry, your message couldn't be sent just now." + (address ? " Please email us at " + address + " instead." : " Please try again later."), "error");
+    };
+    messageForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var data = {
+        name: val("msg-name"),
+        email: val("msg-email") || null,
+        phone: val("msg-phone") || null,
+        topic: val("msg-topic") || null,
+        message: val("msg-message"),
+      };
+      if (val("msg-website")) { // filled only by bots: pretend it worked
+        messageForm.reset();
+        return say("Thank you, your message has been sent.", "ok");
+      }
+      if (!data.name) return say("Please add your name.", "error");
+      if (!data.email && !data.phone) return say("Please add an email or a phone number so we can reply.", "error");
+      if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) return say("That email address doesn't look right.", "error");
+      if (!data.message) return say("Please write a short message.", "error");
+
+      var db = getClient();
+      if (!db) return failed();
+      submitBtn.disabled = true;
+      say("Sending…");
+      db.from("messages").insert(data).then(
+        function (result) {
+          submitBtn.disabled = false;
+          if (result.error) return failed();
+          messageForm.reset();
+          say("Thank you, " + data.name.split(" ")[0] + ". Your message has been sent and someone will get back to you soon.", "ok");
+        },
+        function () {
+          submitBtn.disabled = false;
+          failed();
+        }
+      );
+    });
+  }
+
   function contentDone() {
     document.documentElement.classList.remove("content-pending");
     wireReasonChips();

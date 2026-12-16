@@ -16,6 +16,7 @@ loadPhotos();
 loadExecs();
 ministriesManager.load();
 staffManager.load();
+loadMessages();
 document.querySelectorAll(".page-editor").forEach(function (el) { buildPageEditor(el); });
 }
 function showLoggedOut() {
@@ -55,6 +56,7 @@ panel.hidden = true;
 });
 tab.classList.add("active");
 document.getElementById("tab-" + tab.dataset.tab).hidden = false;
+if (tab.dataset.tab === "messages") loadMessages();
 });
 });
 var eventForm = document.getElementById("event-form");
@@ -724,4 +726,105 @@ window.alert(msg);
 container.innerHTML = '<p class="admin-error">Could not load this page’s content. Check your connection and refresh.</p>';
 });
 }
+var messagesList = document.getElementById("messages-list");
+var messagesEmpty = document.getElementById("messages-empty");
+var messagesCount = document.getElementById("messages-count");
+var MESSAGES_HINT = "Messages aren't set up yet. Run supabase/messages.sql once in the Supabase SQL Editor.";
+function formatWhen(iso) {
+var d = new Date(iso);
+return d.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+}
+function loadMessages() {
+client.from("messages").select("*").order("created_at", { ascending: false }).then(function (result) {
+messagesList.innerHTML = "";
+if (result.error) {
+messagesEmpty.textContent = isMissingTable(result.error) ? MESSAGES_HINT : result.error.message;
+messagesEmpty.hidden = false;
+messagesCount.hidden = true;
+return;
+}
+var rows = result.data || [];
+messagesEmpty.textContent = "No messages yet.";
+messagesEmpty.hidden = rows.length > 0;
+var unread = rows.filter(function (r) { return !r.is_read; }).length;
+messagesCount.textContent = unread;
+messagesCount.hidden = unread === 0;
+rows.forEach(function (row) {
+var item = document.createElement("article");
+item.className = "message-item" + (row.is_read ? "" : " is-unread");
+var head = document.createElement("div");
+head.className = "message-item-head";
+var who = document.createElement("strong");
+who.textContent = row.name;
+var when = document.createElement("span");
+when.className = "message-when";
+when.textContent = formatWhen(row.created_at);
+head.appendChild(who);
+if (!row.is_read) {
+var badge = document.createElement("span");
+badge.className = "page-badge";
+badge.textContent = "New";
+head.appendChild(badge);
+}
+head.appendChild(when);
+item.appendChild(head);
+var meta = document.createElement("div");
+meta.className = "message-meta";
+if (row.topic) {
+var topic = document.createElement("span");
+topic.className = "message-topic";
+topic.textContent = row.topic;
+meta.appendChild(topic);
+}
+if (row.email) {
+var mail = document.createElement("a");
+mail.href = "mailto:" + row.email;
+mail.textContent = row.email;
+meta.appendChild(mail);
+}
+if (row.phone) {
+var tel = document.createElement("a");
+tel.href = "tel:" + row.phone.replace(/[^\d+]/g, "");
+tel.textContent = row.phone;
+meta.appendChild(tel);
+}
+item.appendChild(meta);
+var body = document.createElement("p");
+body.className = "message-body";
+body.textContent = row.message;
+item.appendChild(body);
+var actions = document.createElement("div");
+actions.className = "message-actions-row";
+if (row.email) {
+var reply = document.createElement("a");
+reply.className = "btn btn-primary admin-delete";
+reply.href = "mailto:" + row.email +
+"?subject=" + encodeURIComponent("Re: " + (row.topic || "Your message to the Ghanaian Catholic Community")) +
+"&body=" + encodeURIComponent("Dear " + row.name.split(" ")[0] + ",\n\n\n\n---\nYou wrote:\n" + row.message);
+reply.textContent = "Reply";
+actions.appendChild(reply);
+}
+var toggle = document.createElement("button");
+toggle.type = "button";
+toggle.className = "btn btn-outline-dark admin-delete";
+toggle.textContent = row.is_read ? "Mark as unread" : "Mark as read";
+toggle.addEventListener("click", function () {
+client.from("messages").update({ is_read: !row.is_read }).eq("id", row.id).then(loadMessages);
+});
+var del = document.createElement("button");
+del.type = "button";
+del.className = "btn btn-outline-dark admin-delete";
+del.textContent = "Delete";
+del.addEventListener("click", function () {
+if (!window.confirm("Delete the message from " + row.name + "? This can't be undone.")) return;
+client.from("messages").delete().eq("id", row.id).then(loadMessages);
+});
+actions.appendChild(toggle);
+actions.appendChild(del);
+item.appendChild(actions);
+messagesList.appendChild(item);
+});
+});
+}
+document.getElementById("messages-refresh").addEventListener("click", loadMessages);
 });

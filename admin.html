@@ -65,6 +65,7 @@
         <button type="button" class="admin-tab" data-tab="events">Events</button>
         <button type="button" class="admin-tab" data-tab="gallery">Gallery</button>
         <button type="button" class="admin-tab" data-tab="contact">Contact Page</button>
+        <button type="button" class="admin-tab" data-tab="messages">Messages <span class="tab-count" id="messages-count" hidden></span></button>
       </div>
 
       <div class="admin-tab-panel" id="tab-events" hidden>
@@ -202,6 +203,18 @@
           <h3>Ministries Page Text</h3>
           <p class="admin-note">Change any box and press <strong>Save changes</strong>. Boxes start with the wording the site shows now; <strong>Reset</strong> puts an item back to its original.</p>
           <div class="page-editor" data-page="ministries.html"><p class="admin-empty">Loading…</p></div>
+        </div>
+      </div>
+
+      <div class="admin-tab-panel" id="tab-messages" hidden>
+        <div class="admin-panel">
+          <div class="messages-head">
+            <h3>Messages from the Contact Page</h3>
+            <button type="button" class="btn btn-outline-dark admin-delete" id="messages-refresh">Refresh</button>
+          </div>
+          <p class="admin-note">Newest first. Unread messages are highlighted; use <strong>Reply</strong> to answer by email, then mark them as read.</p>
+          <div id="messages-list" class="messages-list"></div>
+          <p id="messages-empty" class="admin-empty">No messages yet.</p>
         </div>
       </div>
 

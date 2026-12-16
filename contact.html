@@ -97,7 +97,49 @@
         Connecting with the Ghanaian community
       </span>
     </div>
-    <p class="reason-hint">Tap a topic to send us an email about it.</p>
+    <p class="reason-hint">Tap a topic to start a message below.</p>
+  </div>
+</section>
+
+<section class="section-light message-section" id="message">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow" style="justify-content:center;display:flex;">Send a Message</span>
+      <h2>Write to us</h2>
+      <p class="accent-text">Leave your details and a short message, and someone from our community will get back to you.</p>
+    </div>
+
+    <!-- Sent to the database by js/site-data.js; read in the admin's Messages tab. -->
+    <form class="message-form" id="message-form" novalidate>
+      <div class="message-grid">
+        <label>Your name
+          <input type="text" name="name" id="msg-name" maxlength="120" autocomplete="name" required>
+        </label>
+        <label>Topic
+          <select name="topic" id="msg-topic">
+            <option value="">Choose a topic (optional)</option>
+          </select>
+        </label>
+        <label>Email
+          <input type="email" name="email" id="msg-email" maxlength="200" autocomplete="email">
+        </label>
+        <label>Phone
+          <input type="tel" name="phone" id="msg-phone" maxlength="40" autocomplete="tel">
+        </label>
+      </div>
+      <p class="message-note">Please give an email or a phone number so we can reply.</p>
+      <label>Your message
+        <textarea name="message" id="msg-message" rows="5" maxlength="5000" required></textarea>
+      </label>
+      <!-- Left empty by people; bots that fill every field are ignored. -->
+      <label class="message-trap" aria-hidden="true">Website
+        <input type="text" name="website" id="msg-website" tabindex="-1" autocomplete="off">
+      </label>
+      <div class="message-actions">
+        <button type="submit" class="btn btn-primary" id="msg-submit">Send Message</button>
+        <p class="message-status" id="msg-status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
   </div>
 </section>
 
