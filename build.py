@@ -8,6 +8,7 @@ No third-party dependencies - runs on a stock Python 3 install.
 Usage:  python3 build.py
 """
 
+import hashlib
 import os
 import re
 import shutil
@@ -121,18 +122,38 @@ def build():
 
     print("Building dist/ ...")
 
-    for page in PAGES:
-        source = open(os.path.join(ROOT, page), encoding="utf-8").read()
-        emit(page, source, minify_html(source))
+    # Assets first, so each page can reference them with a content hash.
+    # GitHub Pages tells browsers to cache everything for 10 minutes; without
+    # a version in the URL a visitor right after a deploy can run new HTML
+    # with old JS/CSS (or the reverse). "?v=<hash>" changes whenever the file
+    # does, so the HTML always pulls the matching files.
+    versions = {}
 
     css_source = open(os.path.join(ROOT, "css", "style.css"), encoding="utf-8").read()
-    emit(os.path.join("css", "style.css"), css_source, minify_css(css_source))
+    css_min = minify_css(css_source)
+    emit(os.path.join("css", "style.css"), css_source, css_min)
+    versions["css/style.css"] = hashlib.sha1(css_min.encode("utf-8")).hexdigest()[:10]
 
     for js_file in sorted(os.listdir(os.path.join(ROOT, "js"))):
         if not js_file.endswith(".js"):
             continue
         js_source = open(os.path.join(ROOT, "js", js_file), encoding="utf-8").read()
-        emit(os.path.join("js", js_file), js_source, minify_js(js_source))
+        js_min = minify_js(js_source)
+        emit(os.path.join("js", js_file), js_source, js_min)
+        versions["js/" + js_file] = hashlib.sha1(js_min.encode("utf-8")).hexdigest()[:10]
+
+    def add_versions(html):
+        for path, digest in versions.items():
+            html = re.sub(
+                r'((?:src|href)=")' + re.escape(path) + '"',
+                lambda m, p=path, d=digest: m.group(1) + p + "?v=" + d + '"',
+                html,
+            )
+        return html
+
+    for page in PAGES:
+        source = open(os.path.join(ROOT, page), encoding="utf-8").read()
+        emit(page, source, add_versions(minify_html(source)))
 
     images_dir = os.path.join(ROOT, "images")
     if os.path.isdir(images_dir):
