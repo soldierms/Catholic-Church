@@ -896,6 +896,9 @@ section { padding: 100px 0; }
   box-shadow: var(--shadow-md), inset 0 0 0 2px rgba(242, 201, 76, 0.45);
 }
 .exec-card .exec-portrait img { object-position: center 20%; }
+.exec-card .exec-portrait.has-img { cursor: zoom-in; transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease); }
+.exec-card .exec-portrait.has-img:hover { transform: scale(1.02); box-shadow: var(--shadow-lg, var(--shadow-md)), inset 0 0 0 2px rgba(242, 201, 76, 0.7); }
+.exec-card .exec-portrait.has-img:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 .staff-card .bio { font-size: 0.9rem; line-height: 1.55; color: var(--slate-soft); margin: 0; }
 .staff-card h4 { margin-bottom: 4px; font-size: 1.03rem; }
 .staff-card .role {

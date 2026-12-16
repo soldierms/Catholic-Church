@@ -153,7 +153,11 @@ document.addEventListener("DOMContentLoaded", function () {
   // wheel, double-click/tap, pinch) and drag to pan while zoomed. Wiring is
   // exposed as GCCWireGalleryTiles() so site-data.js can call it again after
   // it injects tiles fetched from the database.
-  if (document.querySelector(".gallery-grid")) {
+  // Zoomable photos: gallery tiles and executive portraits. Each kind is its
+  // own group, so previous/next stays within the gallery or within the
+  // executives.
+  var ZOOMABLE = ".gallery-item.has-photo, .exec-portrait.has-img";
+  if (document.querySelector(".gallery-grid, #clergy-list, #officers-list")) {
     var lightbox = document.createElement("div");
     lightbox.className = "lightbox";
     lightbox.setAttribute("role", "dialog");
@@ -249,10 +253,14 @@ document.addEventListener("DOMContentLoaded", function () {
       current = (index + tiles.length) % tiles.length;
       var tile = tiles[current];
       var img = tile.querySelector("img");
-      var caption = tile.querySelector("span");
+      var caption = tile.getAttribute("data-caption");
+      if (caption === null) {
+        var span = tile.querySelector("span");
+        caption = span ? span.textContent : "";
+      }
       lightboxImg.src = img.currentSrc || img.src;
       lightboxImg.alt = img.alt || "";
-      lightboxCaption.textContent = caption ? caption.textContent : "";
+      lightboxCaption.textContent = caption;
       lightboxCounter.textContent = tiles.length > 1 ? current + 1 + " / " + tiles.length : "";
       var multiple = tiles.length > 1;
       lightboxPrev.hidden = !multiple;
@@ -265,9 +273,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function openLightbox(tile) {
       // Collected at open time so photos added later by site-data.js count.
+      var group = tile.getAttribute("data-lightbox-group");
       tiles = Array.prototype.slice.call(
-        document.querySelectorAll(".gallery-item.has-photo")
-      ).filter(function (t) { return t.querySelector("img"); });
+        document.querySelectorAll('[data-lightbox-group="' + group + '"]')
+      ).filter(function (t) {
+        var im = t.querySelector("img");
+        // Skip photos that failed to load.
+        return t.matches(ZOOMABLE) && im && !(im.complete && im.naturalWidth === 0);
+      });
       var index = tiles.indexOf(tile);
       if (index < 0) return;
       lastFocused = document.activeElement;
@@ -400,12 +413,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     window.GCCWireGalleryTiles = function () {
       document
-        .querySelectorAll(".gallery-item.has-photo:not([data-lightbox-wired])")
+        .querySelectorAll(".gallery-item.has-photo:not([data-lightbox-wired]), .exec-portrait.has-img:not([data-lightbox-wired])")
         .forEach(function (tile) {
+          var isExec = tile.classList.contains("exec-portrait");
+          var label = tile.getAttribute("data-caption");
           tile.setAttribute("data-lightbox-wired", "true");
+          tile.setAttribute("data-lightbox-group", isExec ? "executives" : "gallery");
           tile.setAttribute("tabindex", "0");
           tile.setAttribute("role", "button");
-          tile.setAttribute("aria-label", "View larger photo");
+          tile.setAttribute("aria-label", label ? "View larger photo of " + label : "View larger photo");
           tile.addEventListener("click", function () {
             openLightbox(tile);
           });

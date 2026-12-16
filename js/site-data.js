@@ -159,11 +159,17 @@ document.addEventListener("DOMContentLoaded", function () {
       var img = document.createElement("img");
       img.src = STORAGE + row.photo_path;
       img.alt = row.name;
-      img.loading = "lazy";
+      // Loaded eagerly (only a handful): a broken photo then turns into
+      // initials right away instead of when scrolled into view.
       img.addEventListener("error", function () {
+        // No photo after all: plain initials badge, no longer clickable.
         avatar.classList.remove("has-img");
+        ["role", "tabindex", "aria-label", "data-lightbox-group"].forEach(function (a) {
+          avatar.removeAttribute(a);
+        });
         avatar.textContent = initials(row.name);
       });
+      avatar.setAttribute("data-caption", row.name + " · " + row.role);
       avatar.classList.add("has-img");
       avatar.appendChild(img);
     } else {
@@ -193,6 +199,7 @@ document.addEventListener("DOMContentLoaded", function () {
     load("executives", ["sort_order", "created_at"], function (rows) {
       if (clergy) fill(clergy, rows.filter(function (r) { return r.category === "clergy"; }), staffCard);
       if (officers) fill(officers, rows.filter(function (r) { return r.category !== "clergy"; }), staffCard);
+      if (window.GCCWireGalleryTiles) window.GCCWireGalleryTiles();
     }, execSections);
   }
 });
