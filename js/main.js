@@ -134,6 +134,8 @@ document.addEventListener("DOMContentLoaded", function () {
       img.hidden = false;
       // Hide the decorative motif so it can't sit on top of the photograph.
       if (frame) frame.classList.add("has-photo");
+      // A photo that can be opened larger (e.g. Our Story) becomes clickable.
+      if (window.GCCWireGalleryTiles) window.GCCWireGalleryTiles();
     }
     function photoMissing() {
       img.hidden = true;
@@ -158,8 +160,8 @@ document.addEventListener("DOMContentLoaded", function () {
   // Zoomable photos: gallery tiles and executive portraits. Each kind is its
   // own group, so previous/next stays within the gallery or within the
   // executives.
-  var ZOOMABLE = ".gallery-item.has-photo, .exec-portrait.has-img";
-  if (document.querySelector(".gallery-grid, #clergy-list, #officers-list")) {
+  var ZOOMABLE = ".gallery-item.has-photo, .exec-portrait.has-img, .story-photo.has-photo";
+  if (document.querySelector(".gallery-grid, #clergy-list, #officers-list, .story-photo")) {
     var lightbox = document.createElement("div");
     lightbox.className = "lightbox";
     lightbox.setAttribute("role", "dialog");
@@ -415,12 +417,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     window.GCCWireGalleryTiles = function () {
       document
-        .querySelectorAll(".gallery-item.has-photo:not([data-lightbox-wired]), .exec-portrait.has-img:not([data-lightbox-wired])")
+        .querySelectorAll(".gallery-item.has-photo:not([data-lightbox-wired]), .exec-portrait.has-img:not([data-lightbox-wired]), .story-photo.has-photo:not([data-lightbox-wired])")
         .forEach(function (tile) {
           var isExec = tile.classList.contains("exec-portrait");
           var label = tile.getAttribute("data-caption");
           tile.setAttribute("data-lightbox-wired", "true");
-          tile.setAttribute("data-lightbox-group", isExec ? "executives" : "gallery");
+          var group = isExec ? "executives" : tile.classList.contains("story-photo") ? "story" : "gallery";
+          tile.setAttribute("data-lightbox-group", group);
           tile.setAttribute("tabindex", "0");
           tile.setAttribute("role", "button");
           tile.setAttribute("aria-label", label ? "View larger photo of " + label : "View larger photo");
