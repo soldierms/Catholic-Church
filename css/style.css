@@ -2025,7 +2025,8 @@ section { position: relative; }
 .page-hero { margin-top: calc(-1 * var(--header-space)); }
 .page-hero { padding-top: calc(88px + var(--header-space)); }
 
-/* Hero: navy stage, photograph bleeding off the right edge, copy on the left */
+/* Hero: the photograph fills the whole banner; a left-weighted navy wash
+   keeps the copy readable while letting the full picture show. */
 .hero {
   isolation: isolate;
   color: var(--white);
@@ -2033,30 +2034,24 @@ section { position: relative; }
 }
 .hero-media {
   position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 62%;
+  inset: 0;
   z-index: -2;
   overflow: hidden;
-  /* Dissolves the photograph's left edge into the navy - a hard start
-     reads as a seam against the gradient behind it. */
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 46%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 46%);
 }
 .hero-media .photo-slot {
-  object-position: center 28%;
+  object-position: center 40%;
   animation: hero-zoom 26s ease-in-out infinite alternate;
 }
-/* Fades the photograph into the navy on the copy side and grounds the base */
+/* Shade behind the words (left) easing to almost clear on the right, plus a
+   light top band for the nav and a deeper base for the stats card. */
 .hero-media::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 3;
   background:
-    linear-gradient(90deg, rgba(11, 21, 38, 0.6) 0%, rgba(11, 21, 38, 0.22) 55%, rgba(11, 21, 38, 0.38) 100%),
-    linear-gradient(180deg, rgba(11, 21, 38, 0.55) 0%, transparent 28%, transparent 62%, rgba(11, 21, 38, 0.85) 100%);
+    linear-gradient(90deg, rgba(11, 21, 38, 0.8) 0%, rgba(11, 21, 38, 0.62) 30%, rgba(11, 21, 38, 0.2) 62%, rgba(11, 21, 38, 0.06) 100%),
+    linear-gradient(180deg, rgba(11, 21, 38, 0.45) 0%, transparent 22%, transparent 70%, rgba(11, 21, 38, 0.7) 100%);
 }
 /* Soft gold light behind the copy, drifting slowly */
 .hero::before {
@@ -2073,7 +2068,7 @@ section { position: relative; }
 }
 @keyframes hero-zoom {
   from { transform: scale(1); }
-  to   { transform: scale(1.08); }
+  to   { transform: scale(1.04); } /* gentle, so the edges of the picture stay in view */
 }
 @keyframes glow-drift {
   from { transform: translate3d(0, 0, 0) scale(1); }
@@ -2123,9 +2118,9 @@ section { position: relative; }
 }
 
 @media (max-width: 980px) {
-  .hero-media { width: 100%; -webkit-mask-image: none; mask-image: none; }
+  /* Narrow screens: the words cover most of the width, so shade evenly. */
   .hero-media::after {
-    background: linear-gradient(180deg, rgba(11, 21, 38, 0.82) 0%, rgba(11, 21, 38, 0.7) 45%, rgba(11, 21, 38, 0.94) 100%);
+    background: linear-gradient(180deg, rgba(11, 21, 38, 0.72) 0%, rgba(11, 21, 38, 0.58) 45%, rgba(11, 21, 38, 0.88) 100%);
   }
 }
 @media (max-width: 760px) {
