@@ -2077,7 +2077,7 @@ section { position: relative; }
 .hero .container {
   display: block;
   padding-top: calc(44px + var(--header-space));
-  padding-bottom: 150px;
+  padding-bottom: 110px;
 }
 .hero-copy { max-width: 780px; }
 .hero-badge {
@@ -2125,7 +2125,7 @@ section { position: relative; }
 }
 @media (max-width: 760px) {
   .site-header { top: 8px; width: calc(100% - 16px); margin-top: 8px; }
-  .hero .container { padding-top: calc(48px + var(--header-space)); padding-bottom: 110px; }
+  .hero .container { padding-top: calc(48px + var(--header-space)); padding-bottom: 80px; }
   .hero-stats { margin-top: -64px; }
   .hero-stats .container { margin-left: 16px; margin-right: 16px; max-width: none; }
 }
