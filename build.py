@@ -160,6 +160,11 @@ def build():
         shutil.copytree(images_dir, os.path.join(DIST, "images"))
         print("  %-22s (copied)" % "images/")
 
+    favicon_path = os.path.join(ROOT, "favicon.ico")
+    if os.path.isfile(favicon_path):
+        shutil.copy(favicon_path, os.path.join(DIST, "favicon.ico"))
+        print("  %-22s (copied)" % "favicon.ico")
+
     cname_path = os.path.join(ROOT, "CNAME")
     if os.path.isfile(cname_path):
         shutil.copy(cname_path, os.path.join(DIST, "CNAME"))
