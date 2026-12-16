@@ -79,9 +79,14 @@
     </div>
 
     <!-- Populated from the database by js/site-data.js. Managed at /admin.html. -->
-    <div class="grid-3" id="events-list" hidden></div>
+    <!-- Filled from the database by js/site-data.js. Managed at /admin.html. -->
+    <div class="grid-3" id="events-list" aria-busy="true">
+      <div class="skeleton skeleton-card" aria-hidden="true"></div>
+      <div class="skeleton skeleton-card" aria-hidden="true"></div>
+      <div class="skeleton skeleton-card" aria-hidden="true"></div>
+    </div>
 
-    <div class="notice" id="events-empty">
+    <div class="notice" id="events-empty" hidden>
       <p><strong>No events are posted yet.</strong> For anything happening in the meantime, follow our <a href="https://www.facebook.com/BMGchurch/" target="_blank" rel="noopener" style="color:var(--gold-dark);font-weight:600;">Facebook page</a> or call the parish office at <a href="tel:+13127331068" style="color:var(--gold-dark);font-weight:600;">312-733-1068</a>.</p>
     </div>
   </div>

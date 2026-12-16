@@ -1,164 +1,198 @@
-// Pulls Events and Gallery content from Supabase for the public pages.
-// If the database is unreachable (e.g. a paused free-tier project), the
-// static "nothing here yet" fallback already in the markup stays visible -
-// nothing here ever produces a broken page.
+// The Events, Gallery and Executives sections are placeholders for the
+// database: the page ships with loading skeletons only, and everything shown
+// comes from Supabase, managed by staff at /admin.html. Each section ends in
+// exactly one of three states:
+//   - the rows from the database,
+//   - its "nothing posted yet" notice when the table is empty, or
+//   - a "couldn't load" notice when the database can't be reached.
 document.addEventListener("DOMContentLoaded", function () {
-  if (typeof supabase === "undefined" || !window.SUPABASE_URL) return;
+  var STORAGE = (window.SUPABASE_URL || "") + "/storage/v1/object/public/gallery/";
+
+  // ---- shared section state handling ----
+  function errorNotice(list) {
+    var id = list.id + "-error";
+    var el = document.getElementById(id);
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "notice";
+      el.id = id;
+      el.setAttribute("role", "status");
+      el.innerHTML =
+        "<p><strong>We couldn't load this right now.</strong> Please refresh the page in a moment.</p>";
+      list.parentNode.insertBefore(el, list.nextSibling);
+    }
+    return el;
+  }
+
+  // state: "rows" | "empty" | "error"
+  function settle(list, empty, state) {
+    list.removeAttribute("aria-busy");
+    list.querySelectorAll(".skeleton").forEach(function (s) { s.remove(); });
+    list.hidden = state !== "rows";
+    if (empty) empty.hidden = state !== "empty";
+    if (state === "error") errorNotice(list).hidden = false;
+  }
+
+  var sections = [];
+  function section(listId, emptyId) {
+    var list = document.getElementById(listId);
+    if (!list) return null;
+    var s = { list: list, empty: document.getElementById(emptyId) };
+    sections.push(s);
+    return s;
+  }
+
+  var events = section("events-list", "events-empty");
+  var gallery = section("gallery-dynamic", "gallery-empty");
+  var clergy = section("clergy-list", "clergy-empty");
+  var officers = section("officers-list", "officers-empty");
+  if (!sections.length) return;
+
+  // The Supabase library is loaded from a CDN; if it is blocked or offline,
+  // say so instead of leaving skeletons spinning forever.
+  if (typeof supabase === "undefined" || !window.SUPABASE_URL) {
+    sections.forEach(function (s) { settle(s.list, s.empty, "error"); });
+    return;
+  }
   var client = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 
+  // A table that has not been created yet reads as "nothing posted yet",
+  // not as an outage.
+  function isMissingTable(error) {
+    return error && (error.code === "PGRST205" || error.code === "42P01");
+  }
+
+  function load(table, order, onRows, sectionsForTable) {
+    var query = client.from(table).select("*");
+    order.forEach(function (o) { query = query.order(o, { ascending: true }); });
+    query.then(
+      function (result) {
+        if (result.error && !isMissingTable(result.error)) {
+          sectionsForTable.forEach(function (s) { settle(s.list, s.empty, "error"); });
+          return;
+        }
+        onRows(result.data || []);
+      },
+      function () {
+        sectionsForTable.forEach(function (s) { settle(s.list, s.empty, "error"); });
+      }
+    );
+  }
+
+  function fill(s, rows, render) {
+    if (!rows.length) return settle(s.list, s.empty, "empty");
+    settle(s.list, s.empty, "rows");
+    s.list.innerHTML = "";
+    rows.forEach(function (row) { s.list.appendChild(render(row)); });
+  }
+
+  // ---- Events ----
   function formatEventDate(dateStr, timeStr) {
     var parts = dateStr.split("-").map(Number);
     var date = new Date(parts[0], parts[1] - 1, parts[2]);
-    var label = date.toLocaleDateString("en-US", {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-    });
+    var label = date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
     return timeStr ? label + " · " + timeStr : label;
   }
 
-  var eventsList = document.getElementById("events-list");
-  var eventsEmpty = document.getElementById("events-empty");
-  if (eventsList) {
-    client
-      .from("events")
-      .select("*")
-      .order("event_date", { ascending: true })
-      .then(function (result) {
-        var rows = result.data;
-        if (result.error || !rows || !rows.length) return;
-
-        rows.forEach(function (event) {
-          var card = document.createElement("div");
-          card.className = "card";
-
-          var pill = document.createElement("span");
-          pill.className = "lang";
-          pill.textContent =
-            formatEventDate(event.event_date, event.event_time) +
-            (event.location ? " · " + event.location : "");
-
-          var title = document.createElement("h3");
-          title.textContent = event.title;
-
+  if (events) {
+    load("events", ["event_date"], function (rows) {
+      fill(events, rows, function (event) {
+        var card = document.createElement("div");
+        card.className = "card";
+        var pill = document.createElement("span");
+        pill.className = "lang";
+        pill.textContent =
+          formatEventDate(event.event_date, event.event_time) +
+          (event.location ? " · " + event.location : "");
+        var title = document.createElement("h3");
+        title.textContent = event.title;
+        card.appendChild(pill);
+        card.appendChild(title);
+        if (event.description) {
           var description = document.createElement("p");
-          description.textContent = event.description || "";
-
-          card.appendChild(pill);
-          card.appendChild(title);
+          description.textContent = event.description;
           card.appendChild(description);
-          eventsList.appendChild(card);
-        });
-
-        eventsList.hidden = false;
-        if (eventsEmpty) eventsEmpty.hidden = true;
+        }
+        return card;
       });
+    }, [events]);
   }
 
-  var galleryGrid = document.getElementById("gallery-dynamic");
-  var galleryEmpty = document.getElementById("gallery-empty");
-  if (galleryGrid) {
-    client
-      .from("gallery_photos")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .then(function (result) {
-        var rows = result.data;
-        if (result.error || !rows || !rows.length) return;
-
-        rows.forEach(function (photo) {
-          var tile = document.createElement("div");
-          tile.className = "gallery-item has-photo";
-
-          var img = document.createElement("img");
-          img.src = window.SUPABASE_URL + "/storage/v1/object/public/gallery/" + photo.image_path;
-          img.alt = photo.caption || "";
-          img.loading = "lazy";
-
-          var caption = document.createElement("span");
-          caption.textContent = photo.caption || "";
-
-          tile.appendChild(img);
-          tile.appendChild(caption);
-          galleryGrid.appendChild(tile);
-        });
-
-        galleryGrid.hidden = false;
-        if (galleryEmpty) galleryEmpty.hidden = true;
-        if (window.GCCWireGalleryTiles) window.GCCWireGalleryTiles();
-      });
-  }
-
-  // Executives page: the cards written in the HTML stay as a fallback and are
-  // replaced by the list managed in the admin "Executives" tab once it loads.
-  var clergyGrid = document.getElementById("clergy-list");
-  var officersGrid = document.getElementById("officers-list");
-  if (clergyGrid || officersGrid) {
-    var initials = function (name) {
-      return name
-        .replace(/^(rev\.?|fr\.?|mr\.?|mrs\.?|ms\.?|dr\.?|nana|very)\s+/gi, "")
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map(function (w) { return w.charAt(0).toUpperCase(); })
-        .join("");
-    };
-
-    var buildCard = function (row) {
-      var card = document.createElement("div");
-      card.className = "staff-card";
-
-      var avatar = document.createElement("div");
-      avatar.className = "staff-avatar";
-      if (row.photo_path) {
+  // ---- Gallery ----
+  if (gallery) {
+    load("gallery_photos", ["sort_order", "created_at"], function (rows) {
+      fill(gallery, rows, function (photo) {
+        var tile = document.createElement("div");
+        tile.className = "gallery-item has-photo";
         var img = document.createElement("img");
-        img.src = window.SUPABASE_URL + "/storage/v1/object/public/gallery/" + row.photo_path;
-        img.alt = row.name;
+        img.src = STORAGE + photo.image_path;
+        img.alt = photo.caption || "";
         img.loading = "lazy";
-        img.addEventListener("error", function () {
-          avatar.classList.remove("has-img");
-          avatar.textContent = initials(row.name);
-        });
-        avatar.classList.add("has-img");
-        avatar.appendChild(img);
-      } else {
-        avatar.textContent = initials(row.name);
-      }
-
-      var name = document.createElement("h4");
-      name.textContent = row.name;
-      var role = document.createElement("div");
-      role.className = "role";
-      role.textContent = row.role;
-
-      card.appendChild(avatar);
-      card.appendChild(name);
-      card.appendChild(role);
-      if (row.bio) {
-        var bio = document.createElement("p");
-        bio.className = "bio";
-        bio.textContent = row.bio;
-        card.appendChild(bio);
-      }
-      return card;
-    };
-
-    client
-      .from("executives")
-      .select("*")
-      .order("sort_order", { ascending: true })
-      .then(function (result) {
-        var rows = result.data;
-        if (result.error || !rows || !rows.length) return;
-
-        [[clergyGrid, "clergy"], [officersGrid, "officer"]].forEach(function (pair) {
-          var grid = pair[0];
-          if (!grid) return;
-          var group = rows.filter(function (r) { return r.category === pair[1]; });
-          if (!group.length) return;
-          grid.innerHTML = "";
-          group.forEach(function (r) { grid.appendChild(buildCard(r)); });
-        });
+        var caption = document.createElement("span");
+        caption.textContent = photo.caption || "";
+        tile.appendChild(img);
+        tile.appendChild(caption);
+        return tile;
       });
+      if (rows.length && window.GCCWireGalleryTiles) window.GCCWireGalleryTiles();
+    }, [gallery]);
+  }
+
+  // ---- Executives ----
+  function initials(name) {
+    return name
+      .replace(/^((rev|fr|mr|mrs|ms|dr|very)\.?|nana)\s+/gi, "")
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(function (w) { return w.charAt(0).toUpperCase(); })
+      .join("");
+  }
+
+  function staffCard(row) {
+    var card = document.createElement("div");
+    card.className = "staff-card";
+
+    var avatar = document.createElement("div");
+    avatar.className = "staff-avatar";
+    if (row.photo_path) {
+      var img = document.createElement("img");
+      img.src = STORAGE + row.photo_path;
+      img.alt = row.name;
+      img.loading = "lazy";
+      img.addEventListener("error", function () {
+        avatar.classList.remove("has-img");
+        avatar.textContent = initials(row.name);
+      });
+      avatar.classList.add("has-img");
+      avatar.appendChild(img);
+    } else {
+      avatar.textContent = initials(row.name);
+    }
+
+    var name = document.createElement("h4");
+    name.textContent = row.name;
+    var role = document.createElement("div");
+    role.className = "role";
+    role.textContent = row.role;
+
+    card.appendChild(avatar);
+    card.appendChild(name);
+    card.appendChild(role);
+    if (row.bio) {
+      var bio = document.createElement("p");
+      bio.className = "bio";
+      bio.textContent = row.bio;
+      card.appendChild(bio);
+    }
+    return card;
+  }
+
+  var execSections = [clergy, officers].filter(Boolean);
+  if (execSections.length) {
+    load("executives", ["sort_order", "created_at"], function (rows) {
+      if (clergy) fill(clergy, rows.filter(function (r) { return r.category === "clergy"; }), staffCard);
+      if (officers) fill(officers, rows.filter(function (r) { return r.category !== "clergy"; }), staffCard);
+    }, execSections);
   }
 });

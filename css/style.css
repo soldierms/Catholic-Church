@@ -2034,3 +2034,33 @@ section { position: relative; }
 @media (prefers-reduced-motion: reduce) {
   .hero-media .photo-slot, .hero::before { animation: none; }
 }
+
+/* ---------- Database-driven sections ---------- */
+/* Class rules such as .notice{display:flex} or .gallery-grid{display:grid}
+   would otherwise beat the browser's own [hidden] style, leaving "nothing
+   posted yet" notices showing next to real content. */
+[hidden] { display: none !important; }
+
+/* Loading placeholders shown until the database answers. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: rgba(16, 32, 64, 0.06);
+  border: 1px solid var(--line);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: skeleton-sweep 1.4s ease-in-out infinite;
+}
+.skeleton-card { min-height: 170px; }
+.skeleton-staff { min-height: 230px; }
+.skeleton-tile { aspect-ratio: 1; border-radius: 16px; }
+@keyframes skeleton-sweep { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { animation: none; }
+}

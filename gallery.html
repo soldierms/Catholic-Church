@@ -72,9 +72,14 @@
 <section class="section-light">
   <div class="container">
     <!-- Populated from the database by js/site-data.js. Managed at /admin.html. -->
-    <div class="gallery-grid" id="gallery-dynamic" hidden></div>
+    <div class="gallery-grid" id="gallery-dynamic" aria-busy="true">
+      <div class="skeleton skeleton-tile" aria-hidden="true"></div>
+      <div class="skeleton skeleton-tile" aria-hidden="true"></div>
+      <div class="skeleton skeleton-tile" aria-hidden="true"></div>
+      <div class="skeleton skeleton-tile" aria-hidden="true"></div>
+    </div>
 
-    <div class="notice" id="gallery-empty">
+    <div class="notice" id="gallery-empty" hidden>
       <p><strong>Photos coming soon.</strong> We're gathering photos from our community celebrations — visit our <a href="https://www.facebook.com/BMGchurch/" target="_blank" rel="noopener" style="color:var(--maroon);font-weight:600;">Facebook page</a> to see recent pictures and videos, and check back here as we update this gallery.</p>
     </div>
   </div>
