@@ -162,7 +162,22 @@ document.addEventListener("DOMContentLoaded", function () {
   // executives.
   // Single photos in a frame (Our Story, Who We Are) opt in with .zoom-frame
   // and name their own group with data-lightbox-group.
-  var ZOOMABLE = ".gallery-item.has-photo, .exec-portrait.has-img, .zoom-frame.has-photo";
+  // A frame with data-zoom-src (the Who We Are flag) opens that image while
+  // it has no photo of its own, and its photo once one is added.
+  var ZOOMABLE = ".gallery-item.has-photo, .exec-portrait.has-img, .zoom-frame.has-photo, .zoom-frame[data-zoom-src]";
+  function zoomSource(tile) {
+    var photo = tile.querySelector("img");
+    var usable = photo && !photo.hidden && !(photo.complete && photo.naturalWidth === 0);
+    if (tile.classList.contains("zoom-frame") && !tile.classList.contains("has-photo")) usable = false;
+    if (usable) {
+      return { src: photo.currentSrc || photo.src, alt: photo.alt || "", caption: tile.getAttribute("data-caption") };
+    }
+    var fallback = tile.getAttribute("data-zoom-src");
+    if (fallback) {
+      return { src: fallback, alt: tile.getAttribute("data-zoom-alt") || "", caption: tile.getAttribute("data-zoom-caption") };
+    }
+    return null;
+  }
   if (document.querySelector(".gallery-grid, #clergy-list, #officers-list, .zoom-frame")) {
     var lightbox = document.createElement("div");
     lightbox.className = "lightbox";
@@ -258,15 +273,15 @@ document.addEventListener("DOMContentLoaded", function () {
       if (!tiles.length) return;
       current = (index + tiles.length) % tiles.length;
       var tile = tiles[current];
-      var img = tile.querySelector("img");
-      var caption = tile.getAttribute("data-caption");
+      var source = zoomSource(tile);
+      var caption = source.caption;
       if (caption === null) {
         var span = tile.querySelector("span");
         caption = span ? span.textContent : "";
       }
-      lightboxImg.src = img.currentSrc || img.src;
-      lightboxImg.alt = img.alt || "";
-      lightboxCaption.textContent = caption;
+      lightboxImg.src = source.src;
+      lightboxImg.alt = source.alt;
+      lightboxCaption.textContent = caption || "";
       lightboxCounter.textContent = tiles.length > 1 ? current + 1 + " / " + tiles.length : "";
       var multiple = tiles.length > 1;
       lightboxPrev.hidden = !multiple;
@@ -283,9 +298,8 @@ document.addEventListener("DOMContentLoaded", function () {
       tiles = Array.prototype.slice.call(
         document.querySelectorAll('[data-lightbox-group="' + group + '"]')
       ).filter(function (t) {
-        var im = t.querySelector("img");
-        // Skip photos that failed to load.
-        return t.matches(ZOOMABLE) && im && !(im.complete && im.naturalWidth === 0);
+        // Skip photos that failed to load (and have no fallback image).
+        return t.matches(ZOOMABLE) && zoomSource(t) !== null;
       });
       var index = tiles.indexOf(tile);
       if (index < 0) return;
@@ -419,16 +433,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
     window.GCCWireGalleryTiles = function () {
       document
-        .querySelectorAll(".gallery-item.has-photo:not([data-lightbox-wired]), .exec-portrait.has-img:not([data-lightbox-wired]), .zoom-frame.has-photo:not([data-lightbox-wired])")
+        .querySelectorAll(".gallery-item.has-photo:not([data-lightbox-wired]), .exec-portrait.has-img:not([data-lightbox-wired]), .zoom-frame.has-photo:not([data-lightbox-wired]), .zoom-frame[data-zoom-src]:not([data-lightbox-wired])")
         .forEach(function (tile) {
           var isExec = tile.classList.contains("exec-portrait");
-          var label = tile.getAttribute("data-caption");
+          // A frame that may show either a fallback image or a photo gets a
+          // neutral label rather than the photo's caption.
+          var label = tile.hasAttribute("data-zoom-src") ? null : tile.getAttribute("data-caption");
           tile.setAttribute("data-lightbox-wired", "true");
           var group = tile.getAttribute("data-lightbox-group") || (isExec ? "executives" : "gallery");
           tile.setAttribute("data-lightbox-group", group);
           tile.setAttribute("tabindex", "0");
           tile.setAttribute("role", "button");
-          tile.setAttribute("aria-label", label ? "View larger photo of " + label : "View larger photo");
+          tile.setAttribute("aria-label", label ? "View larger photo of " + label : tile.hasAttribute("data-zoom-src") ? "View larger image" : "View larger photo");
           tile.addEventListener("click", function () {
             openLightbox(tile);
           });
