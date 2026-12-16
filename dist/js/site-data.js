@@ -122,9 +122,9 @@ return name
 }
 function staffCard(row) {
 var card = document.createElement("div");
-card.className = "staff-card";
+card.className = "staff-card exec-card";
 var avatar = document.createElement("div");
-avatar.className = "staff-avatar";
+avatar.className = "staff-avatar exec-portrait";
 if (row.photo_path) {
 var img = document.createElement("img");
 img.src = STORAGE + row.photo_path;
