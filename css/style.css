@@ -276,7 +276,18 @@ img { max-width: 100%; display: block; }
   font-weight: 700;
   font-size: 0.92rem;
 }
+.brand-logo {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: block;
+  filter: drop-shadow(0 3px 6px rgba(20, 33, 61, 0.18));
+  transition: transform 0.4s var(--ease);
+}
+.brand:hover .brand-logo { transform: scale(1.06); }
 .brand-text { line-height: 1.25; }
+/* Keep the name on one line beside the logo on wide screens. */
+@media (min-width: 1241px) { .brand-text .name { white-space: nowrap; } }
 .brand-text .name {
   font-family: var(--font-display);
   font-weight: 700;
@@ -1899,13 +1910,29 @@ section { position: relative; }
    header capped at 1440px, so it only fits from ~1481px. Each step below is
    sized to leave real slack after a classic (non-overlay) scrollbar, which
    alone can eat ~15-17px of layout width. */
+/* Full-size row: slightly tighter pills leave room for the header logo. */
+@media (min-width: 1481px) {
+  .nav-link { padding: 9px 12px; }
+  .brand { gap: 10px; }
+  .brand-logo { width: 44px; height: 44px; }
+}
 @media (min-width: 1401px) and (max-width: 1480px) {
-  .nav-link { font-size: 0.9rem; padding: 9px 12px; }
+  .nav-link { font-size: 0.9rem; padding: 9px 11px; }
+  .brand { gap: 9px; }
+  .brand-logo { width: 42px; height: 42px; }
 }
 @media (min-width: 1241px) and (max-width: 1400px) {
   .nav-link { font-size: 0.84rem; padding: 8px 8px; }
   .brand-text .name { font-size: 1.04rem; }
+  .brand { gap: 9px; }
+  .brand-logo { width: 42px; height: 42px; }
   .nav-cta .btn-visit { padding: 11px 16px; }
+}
+
+@media (min-width: 1241px) and (max-width: 1320px) {
+  .nav-link { padding: 8px 7px; }
+  .brand { gap: 8px; }
+  .brand-logo { width: 36px; height: 36px; }
 }
 
 /* Hamburger takes over while the full row still has real room to spare. */
@@ -2341,3 +2368,13 @@ section { position: relative; }
 .message-body { margin: 0; white-space: pre-line; color: var(--slate); }
 .message-actions-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .message-actions-row a.btn { text-decoration: none; }
+
+/* Phones: a slightly smaller logo leaves room for the name and the menu button. */
+@media (max-width: 480px) {
+  .brand { gap: 9px; }
+  .brand-logo { width: 42px; height: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo { transition: none; }
+  .brand:hover .brand-logo { transform: none; }
+}
