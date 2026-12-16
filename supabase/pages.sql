@@ -1,7 +1,7 @@
 -- Run once in Supabase: SQL Editor > New query > paste ALL of this > Run.
--- Safe to run again. Powers the admin's Home, Ministries and Contact tabs.
--- Nothing here deletes anything, and Row Level Security is switched on for
--- each table right after it is created.
+-- Safe to run again. Powers the Home, Ministries and Contact tabs of the admin.
+-- Nothing here deletes anything. Row Level Security is switched on for each
+-- new list straight after it is made.
 
 -- Page text and photos edited in the admin (one row per edited item)
 create table if not exists public.site_content (
@@ -65,7 +65,7 @@ end $$;
 insert into public.ministries (name, description, sort_order)
 select * from (values
   ('Ghanaian Catholic Charismatic Renewal', 'A prayer group devoted to praise, worship and the charismatic gifts of the Holy Spirit, meeting regularly at Blessed Maria Gabriella Parish. Part of the wider Ghanaian Catholic Charismatic Renewal — North America (GCCRNA) network of prayer groups across the continent.', 10),
-  ('Choir & Music Ministry', 'Our choir leads the congregation in Ghanaian hymns, traditional drumming and joyful praise, bringing the sound of home into every Mass.', 20),
+  ('Choir & Music Ministry', 'Our choir leads the congregation in Ghanaian hymns, traditional drumming and joyful praise, bringing the sound of home into' || ' every Mass.', 20),
   ('Hospitality & Welcoming Committee', 'Greeting newcomers, ushering, and organizing fellowship after Mass so that every visitor feels the warmth of Ghanaian hospitality — Akwaaba.', 30),
   ('Women''s & Men''s Fellowship', 'Groups for the women and men of the community to grow together in prayer, mutual support, and service to the parish and wider community.', 40),
   ('Youth & Young Adults', 'Nurturing the next generation of Ghanaian Catholics — passing on the faith, language and culture through fellowship, mentorship and service.', 50),
