@@ -1,20 +1,48 @@
 name: Keep Supabase awake
 
-# Supabase free projects pause after ~1 week of inactivity.
-# This pings the database twice a week so it never pauses.
+# Supabase pauses free projects after a stretch of low activity. A twice-a-week
+# single request was not enough (the project still paused in late Nov 2026),
+# so this now runs every day at two different times - GitHub often starts
+# scheduled jobs hours late or skips one - and each run touches every part of
+# the backend the site uses: the database tables, photo storage and sign-in.
+#
+# Only the public (publishable) key is used, so it can read what any visitor
+# can read and nothing more. If the project is paused or down, the run fails
+# and GitHub emails the repository owner.
+#
+# Note: GitHub switches off scheduled jobs in a repository with no commits for
+# 60 days. If that happens, re-enable it under the repository's Actions tab.
 on:
   schedule:
-    - cron: "17 9 * * 1,4"
+    - cron: "23 4 * * *"
+    - cron: "47 16 * * *"
   workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    env:
+      BASE: https://dquelwoywgbbpqbovifd.supabase.co
+      KEY: sb_publishable_LZmQRn33VWbD5GKafVmcxg_bMw7xMzJ
     steps:
-      - name: Query the events table
+      - name: Touch the database, storage and sign-in services
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" -m 30 \
-            "https://dquelwoywgbbpqbovifd.supabase.co/rest/v1/events?select=id&limit=1" \
-            -H "apikey: sb_publishable_LZmQRn33VWbD5GKafVmcxg_bMw7xMzJ")
-          echo "Supabase responded: $code"
-          test "$code" = "200"
+          failed=0
+          check () {
+            label="$1"; shift
+            code=$(curl -s -o /dev/null -w "%{http_code}" -m 30 --retry 2 --retry-delay 10 "$@")
+            echo "$label: HTTP $code"
+            case "$code" in 2*) ;; *) failed=1 ;; esac
+          }
+          for t in events gallery_photos executives site_content ministries parish_staff; do
+            check "table $t" "$BASE/rest/v1/$t?select=*&limit=5" -H "apikey: $KEY"
+          done
+          check "storage (gallery photos)" -X POST "$BASE/storage/v1/object/list/gallery" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+            -d '{"prefix":"","limit":5}'
+          check "sign-in service" "$BASE/auth/v1/health" -H "apikey: $KEY"
+          if [ "$failed" = 1 ]; then
+            echo "::error::Supabase did not answer normally. If the project is paused, open the Supabase dashboard (project gcc-chicago) and click Restore."
+            exit 1
+          fi
+          echo "All Supabase services answered."
