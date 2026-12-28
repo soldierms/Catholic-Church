@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Build script for the Ghanaian Catholic Community of Chicago site.
+Build script for the Ghanaian Catholic Community at Blessed Maria Gabriella site.
 
 Produces a minified, deploy-ready copy of the site in dist/.
 No third-party dependencies - runs on a stock Python 3 install.

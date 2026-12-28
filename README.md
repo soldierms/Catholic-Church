@@ -1,6 +1,6 @@
-# Ghanaian Catholic Community of Chicago
+# Ghanaian Catholic Community at Blessed Maria Gabriella
 
-Website for the Ghanaian Catholic Community of Chicago, which worships at
+Website for the Ghanaian Catholic Community at Blessed Maria Gabriella, which worships at
 **Blessed Maria Gabriella Parish**, 2248 W Washington Blvd, Chicago, IL 60612.
 
 The community was inaugurated in February 2017 by the Archdiocese of Chicago

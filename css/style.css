@@ -730,35 +730,116 @@ section { padding: 100px 0; }
 .zoom-frame.has-photo:focus-visible,
 .zoom-frame[data-zoom-src]:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
 
-.timeline { margin-top: 10px; }
-.timeline-item {
-  display: flex;
-  gap: 18px;
-  padding-bottom: 26px;
-  border-left: 2px solid var(--line-gold);
-  position: relative;
-  padding-left: 26px;
-  margin-left: 8px;
+/* ---------- Our Story milestones: cards on a gold line ---------- */
+.journey-title { font-size: clamp(2rem, 4.2vw, 3rem); font-weight: 800; margin-bottom: 4px; }
+.journey-swash {
+  display: block;
+  width: 220px;
+  height: 14px;
+  margin: 10px auto 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 14'%3E%3Cpath d='M3 11C60 2 160 2 217 11' fill='none' stroke='%23a9843e' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.timeline-item:last-child { border-color: transparent; padding-bottom: 0; }
+.journey-sub {
+  font-family: var(--font-accent);
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  color: var(--blue);
+  margin: 0 auto;
+}
+.timeline {
+  --tl-gap: 22px;
+  --tl-rail: 54px;   /* room on the left for the gold line */
+  display: grid;
+  gap: var(--tl-gap);
+  max-width: 1080px;
+  margin: 10px auto 0;
+  padding-left: var(--tl-rail);
+}
+.timeline-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 18px 30px 18px 18px;
+  background: rgba(255, 253, 247, 0.92);
+  border: 1px solid rgba(198, 161, 91, 0.22);
+  border-radius: 18px;
+  box-shadow: 0 16px 32px -26px rgba(11, 21, 38, 0.4);
+}
+/* The gold line: each card draws its own stretch, from half a gap above to
+   half a gap below, starting and ending at the first and last markers. */
+.timeline-item::after {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--tl-rail) + 17px);
+  top: calc(-0.5 * var(--tl-gap));
+  bottom: calc(-0.5 * var(--tl-gap));
+  width: 2px;
+  background: var(--gold);
+}
+.timeline-item:first-child::after { top: 50%; }
+.timeline-item:last-child::after { bottom: 50%; }
+/* Ring marker level with the middle of each card */
 .timeline-item::before {
   content: "";
   position: absolute;
-  left: -7px; top: 2px;
-  width: 12px; height: 12px;
+  z-index: 1;
+  left: calc(-1 * var(--tl-rail) + 5px);
+  top: 50%;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: var(--gold);
-  border: 2px solid var(--white);
-  box-shadow: 0 0 0 2px var(--gold);
+  transform: translateY(-50%);
+  border: 3px solid var(--gold);
+  background: radial-gradient(circle, var(--gold) 0 4.5px, #fffaf0 5.5px);
+  box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.18);
+  transition: transform 0.35s var(--ease);
 }
-.timeline-item h4 { margin-bottom: 4px; font-size: 1.05rem; }
-.timeline-item .yr {
+.timeline-item:hover::before { transform: translateY(-50%) scale(1.15); }
+.tl-icon {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 116px;
+  height: 116px;
+  border-radius: 18px;
+  background: #f3ead8;
   color: var(--blue);
+}
+.tl-icon svg { width: 66px; height: 66px; }
+.tl-body { min-width: 0; }
+.timeline-item .yr {
+  display: inline-block;
+  padding: 4px 12px;
+  margin-bottom: 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #c09a3c, #a9843e);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
   font-weight: 700;
-  font-size: 0.76rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-family: var(--font-body);
+}
+.timeline-item h4 {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--blue);
+  margin: 0 0 6px;
+}
+.timeline-item p { margin: 0; color: var(--slate); font-size: 1rem; line-height: 1.6; }
+@media (max-width: 760px) {
+  .timeline { --tl-rail: 34px; --tl-gap: 16px; }
+  .timeline-item { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 18px; }
+  .timeline-item::after { left: calc(-1 * var(--tl-rail) + 11px); }
+  .timeline-item::before { left: calc(-1 * var(--tl-rail) + 1px); width: 22px; height: 22px; background: radial-gradient(circle, var(--gold) 0 3.5px, #fffaf0 4.5px); }
+  .tl-icon { width: 56px; height: 56px; border-radius: 12px; }
+  .tl-icon svg { width: 32px; height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline-item::before { transition: none; }
+  .timeline-item:hover::before { transform: translateY(-50%); }
 }
 
 /* ---------- Mass times ---------- */
@@ -1740,12 +1821,6 @@ button:focus-visible {
 .mass-row { transition: background 0.3s ease; }
 .mass-row:hover { background: rgba(242, 201, 76, 0.1); }
 
-/* Timeline markers pulse subtly on hover */
-.timeline-item::before { transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease); }
-.timeline-item:hover::before {
-  transform: scale(1.25);
-  box-shadow: 0 0 0 3px var(--gold);
-}
 
 /* Inline text links in body copy get a gold underline on hover */
 .notice a,
@@ -1756,8 +1831,7 @@ p a { transition: color 0.2s ease; }
 @media (prefers-reduced-motion: reduce) {
   .brand:hover .brand-mark,
   .map-wrap:hover,
-  .timeline-item:hover::before { transform: none; }
-  .brand-mark, .map-wrap, .mass-row, .timeline-item::before { transition: none; }
+  .brand-mark, .map-wrap, .mass-row { transition: none; }
 }
 
 /* ---------- Utility ---------- */
@@ -2506,4 +2580,8 @@ section.worship-strip { padding: 44px 0 0; }
 @media (max-width: 480px) {
   .hero-actions { flex-direction: column; }
   .hero-actions .btn { width: 100%; }
+}
+/* Narrowest phones: keep "at Blessed Maria Gabriella" on one line. */
+@media (max-width: 400px) {
+  .brand-text .sub { letter-spacing: 0.04em; white-space: nowrap; }
 }

@@ -1,4 +1,26 @@
 document.addEventListener("DOMContentLoaded", function () {
+var TIMELINE_ICONS = [
+'<path d="M24 6v36M14 16h20"/><path d="M34 40V31M31.5 31h5v9h-5z"/><path d="M34 25.5c1.6 1.4 2.2 2.6 2.2 3.6a2.2 2.2 0 0 1-4.4 0c0-1 .6-2.2 2.2-3.6Z" fill="#c6a15b" stroke="#a9843e" stroke-width="1.6"/>',
+'<circle cx="24" cy="15" r="5"/><circle cx="12" cy="19" r="4"/><circle cx="36" cy="19" r="4"/><path d="M15 38v-4a9 9 0 0 1 18 0v4M4 38v-3a7 7 0 0 1 9-6.7M44 38v-3a7 7 0 0 0-9-6.7"/>',
+'<path d="M24 4v8M20 8h8M10 22l14-10 14 10M12 21v19h24V21"/><path d="M20 40v-8a4 4 0 0 1 8 0v8"/>',
+'<circle cx="11" cy="37" r="5"/><circle cx="37" cy="37" r="5"/><path d="M15 33 40 9M33 33 8 9"/>',
+'<path d="M24 42V24"/><path d="M24 26c0-9 6-14 16-14 0 10-6 15-16 14Z" fill="#6b7a3a" stroke="#56632d"/><path d="M24 30c0-7-4.5-11-13-11 0 8 4.5 12 13 11Z" fill="#6b7a3a" stroke="#56632d"/>',
+];
+function decorateTimeline() {
+document.querySelectorAll(".timeline").forEach(function (list) {
+Array.prototype.forEach.call(list.querySelectorAll(".timeline-item"), function (item, i) {
+if (item.querySelector(".tl-icon")) return;
+var body = item.firstElementChild;
+var tile = document.createElement("span");
+tile.className = "tl-icon";
+tile.setAttribute("aria-hidden", "true");
+tile.innerHTML = '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + TIMELINE_ICONS[i % TIMELINE_ICONS.length] + "</svg>";
+item.insertBefore(tile, body);
+if (body) body.classList.add("tl-body");
+});
+});
+}
+decorateTimeline();
 var STORAGE = (window.SUPABASE_URL || "") + "/storage/v1/object/public/gallery/";
 function errorNotice(list) {
 var id = list.id + "-error";
@@ -192,6 +214,7 @@ inner.appendChild(node);
 item.appendChild(inner);
 el.appendChild(item);
 });
+decorateTimeline();
 } else {
 el.textContent = value;
 if (type === "long") el.classList.add("content-long");
