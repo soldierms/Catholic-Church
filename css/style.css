@@ -747,12 +747,10 @@ section { padding: 100px 0; }
 }
 .timeline {
   --tl-gap: 22px;
-  --tl-rail: 54px;   /* room on the left for the gold line */
   display: grid;
   gap: var(--tl-gap);
   max-width: 1080px;
   margin: 10px auto 0;
-  padding-left: var(--tl-rail);
 }
 .timeline-item {
   position: relative;
@@ -765,36 +763,6 @@ section { padding: 100px 0; }
   border-radius: 18px;
   box-shadow: 0 16px 32px -26px rgba(11, 21, 38, 0.4);
 }
-/* The gold line: each card draws its own stretch, from half a gap above to
-   half a gap below, starting and ending at the first and last markers. */
-.timeline-item::after {
-  content: "";
-  position: absolute;
-  left: calc(-1 * var(--tl-rail) + 17px);
-  top: calc(-0.5 * var(--tl-gap));
-  bottom: calc(-0.5 * var(--tl-gap));
-  width: 2px;
-  background: var(--gold);
-}
-.timeline-item:first-child::after { top: 50%; }
-.timeline-item:last-child::after { bottom: 50%; }
-/* Ring marker level with the middle of each card */
-.timeline-item::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  left: calc(-1 * var(--tl-rail) + 5px);
-  top: 50%;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  transform: translateY(-50%);
-  border: 3px solid var(--gold);
-  background: radial-gradient(circle, var(--gold) 0 4.5px, #fffaf0 5.5px);
-  box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.18);
-  transition: transform 0.35s var(--ease);
-}
-.timeline-item:hover::before { transform: translateY(-50%) scale(1.15); }
 .tl-icon {
   flex-shrink: 0;
   display: grid;
@@ -830,16 +798,10 @@ section { padding: 100px 0; }
 }
 .timeline-item p { margin: 0; color: var(--slate); font-size: 1rem; line-height: 1.6; }
 @media (max-width: 760px) {
-  .timeline { --tl-rail: 34px; --tl-gap: 16px; }
+  .timeline { --tl-gap: 16px; }
   .timeline-item { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 18px; }
-  .timeline-item::after { left: calc(-1 * var(--tl-rail) + 11px); }
-  .timeline-item::before { left: calc(-1 * var(--tl-rail) + 1px); width: 22px; height: 22px; background: radial-gradient(circle, var(--gold) 0 3.5px, #fffaf0 4.5px); }
   .tl-icon { width: 56px; height: 56px; border-radius: 12px; }
   .tl-icon svg { width: 32px; height: 32px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .timeline-item::before { transition: none; }
-  .timeline-item:hover::before { transform: translateY(-50%); }
 }
 
 /* ---------- Mass times ---------- */
